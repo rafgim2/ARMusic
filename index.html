@@ -94,6 +94,24 @@ body.quiz-camera{overflow:hidden!important;background:#000}.quiz-camera-bar{posi
 @media(max-height:520px) and (orientation:landscape){#overlay{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:10px 14px!important;align-content:start}.quiz-hero{min-height:350px}.quiz-config{padding:15px;gap:8px}.quiz-hero-copy{padding:20px}.quiz-hero h1{font-size:30px}.quiz-config h2{font-size:21px}.quiz-row{padding:7px 10px}.quiz-mode{min-height:48px;padding:8px}.quiz-mode small{margin-top:2px}.quiz-card-desc{display:none}.quiz-game-top{top:7px}#gameContainer{padding:48px 16px 14px!important;gap:8px!important;justify-content:flex-start!important}#gameContainer #question{padding:12px!important;font-size:25px!important}#gameContainer #questionImage img{max-height:80px}#gameContainer #answers button{min-height:44px!important;font-size:18px!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* Emerald environment: unique from MultiMusic, keep each world's own accent color. */
+:root{--bg:#0d2119;--paper:#173629;--muted:#bad0c4}
+html{background:#0d2119}
+body{background:radial-gradient(ellipse at 12% 9%,#245340 0%,transparent 48%),radial-gradient(ellipse at 92% 79%,#193e2c 0%,transparent 46%),#0d2119}
+.quiz-config{background:linear-gradient(148deg,#1d3d30,#10281e)}
+.quiz-hero{background:#122c22}
+.quiz-hero::before{background:linear-gradient(180deg,transparent 25%,#071c1233 45%,#071c12e8 76%,#071c12 100%)}
+.quiz-ranking{background:#0c2118bd}
+#overlay #numAnswers,#overlay #playerName{background:#0a2017}
+.quiz-mode:not(.primary-mode){background:#173b2b}
+.quiz-exit{background:#0c251cdf}
+#gameContainer #question{background:linear-gradient(145deg,#234b38,#112c20)}
+#gameContainer #answers button{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 15%,#294c39),#152f23)}
+#gameContainer #countdown,#gameContainer #score{background:#10291eaa}
+#gameContainer #leaderboard{background:#0b2117e8!important}
+.quiz-camera-view{background:#0b2117}
+body.quiz-camera{background:#000}
 </style>
   </head>
   <body>
