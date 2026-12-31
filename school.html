@@ -321,11 +321,178 @@ const QuizUI=(()=>{
  function layoutCamera(camera,answers,transforms,hud){
    if(mode!=='camera')return;const ratio=Math.max(.35,camera.aspect||innerWidth/innerHeight);const wide=ratio>1.05,cols=wide?Math.min(5,answers.length):Math.min(3,answers.length);const rows=Math.ceil(answers.length/cols),width=Math.min(1.25,Math.max(.54,ratio*1.26)),step=width/Math.max(1,cols),stepY=rows===4?.145:.18;
    const fit=(m,x,y,z,w,h)=>{if(!m)return;const p=m.geometry?.parameters||{},mw=p.width||1,mh=p.height||1;const s=Math.min(w/mw,h/mh);m.scale.set(s,s,s);m.position.set(x,y,z);m.rotation.set(0,0,0)};
-   answers.forEach((m,i)=>{const r=Math.floor(i/cols),number=Math.min(cols,answers.length-r*cols),x=(i%cols-(number-1)/2)*step,y=.04-r*stepY;fit(m,x,y,-1.18,step*.86,stepY*.78);m.userData.baseY=y;if(transforms?.[i]){transforms[i].position.copy(m.position);transforms[i].rotation.copy(m.rotation)}});
-   const isMusic=!!hud.image;fit(hud.question,0,isMusic?.54:.38,-1.16,width*.96,.17);fit(hud.image,0,.29,-1.15,.28,.24);fit(hud.timer,0,isMusic?.72:.62,-1.2,.37,.15);fit(hud.score,0,-.11-rows*stepY,-1.18,.58,.23);
+   answers.forEach((m,i)=>{const r=Math.floor(i/cols),number=Math.min(cols,answers.length-r*cols),x=(i%cols-(number-1)/2)*step,y=.04-r*stepY;fit(m,x,y,-1.18,step*.86,stepY*.78);const fade=QuizAR.getFades().get(m);if(fade)m.scale.multiplyScalar(fade.scale);m.userData.baseY=y;if(transforms?.[i]){transforms[i].position.copy(m.position);transforms[i].rotation.copy(m.rotation)}});
+   const isMusic=!!hud.image;fit(hud.question,0,isMusic?.54:.38,-1.16,width*.96,.17);fit(hud.image,0,.29,-1.15,.28,.24);fit(hud.timer,0,isMusic?.72:.62,-1.2,.37,.15);fit(hud.score,0,-.16-(rows-1)*stepY,-1.18,.58,.18);
    fit(hud.rank,0,.1,-1.24,width*.96,1.05);fit(hud.restart,-width*.22,-.57,-1.24,width*.43,.14);fit(hud.exit,width*.22,-.57,-1.24,width*.43,.14);
  }
- return {mount,beginGameAudio,paintCameraAnswer,panelGradient,panelStroke,attachMotion,orient,rayFromXR,rayFromPointer,currentMode,layoutCamera};
+ return {mount,beginGameAudio,getConfig:()=>config,isQuest:quest,paintCameraAnswer,panelGradient,panelStroke,attachMotion,orient,rayFromXR,rayFromPointer,currentMode,layoutCamera};
+})();
+
+// Fictional lights and interaction cues for the educational mixed-reality scene.
+// No separate game state or score collection is used here.
+const QuizAR=(()=>{
+ let T=null,scene=null,renderer=null,anchor=null,uiConfig=null,rayCallback=null,records=new Map(),decorations=[],bolts=[],bursts=[],fades=new Map(),pressStates=new WeakMap(),touchStates=new WeakMap(),lastInputIndex=0,sceneReady=false,available=[],frameCounter=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const colorFor=src=>src?.handedness==='left'?0x71ffd0:0x68c8ff;
+ function position(obj,x,y,z){if(!obj||!anchor)return;obj.position.set(x,y,z).applyQuaternion(anchor.q).add(anchor.p);obj.quaternion.copy(anchor.q)}
+ function makeGradientTexture(txt,opts={}){
+  const canvas=document.createElement('canvas');canvas.width=opts.w||768;canvas.height=opts.h||448;const ctx=canvas.getContext('2d');const w=canvas.width,h=canvas.height;
+  const gradient=ctx.createLinearGradient(0,0,w,h);gradient.addColorStop(0,uiConfig.panel1);gradient.addColorStop(1,uiConfig.panel2);
+  const rounded=(x,y,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else{ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}};
+  ctx.shadowColor=uiConfig.accent+'44';ctx.shadowBlur=22;ctx.fillStyle=gradient;rounded(13,13,w-26,h-26,32);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=uiConfig.accent;ctx.lineWidth=7;ctx.stroke();
+  const inset=26;ctx.fillStyle='#ffffff0b';rounded(inset,inset,w-inset*2,h*.33,21);ctx.fill();ctx.strokeStyle='#ffffff18';ctx.lineWidth=2;ctx.stroke();
+  // Decorative luminous corner ticks.
+  ctx.strokeStyle=uiConfig.accent;ctx.lineWidth=8;ctx.lineCap='round';for(const ax of [1,-1])for(const ay of [1,-1]){const x=ax===1?38:w-38,y=ay===1?38:h-38;ctx.beginPath();ctx.moveTo(x+ax*27,y);ctx.lineTo(x,y);ctx.lineTo(x,y+ay*27);ctx.stroke()}
+  const text=String(txt);const margin=opts.margin||Math.round(w*.12),maxW=w-margin*2;let font=opts.font||Math.floor(h*.38);ctx.font='800 '+font+'px Arial';
+  let lines=[text];const words=text.split(/\s+/);
+  if(!opts.single&&ctx.measureText(text).width>maxW&&words.length>1){
+   let best=Infinity;
+   for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),m=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(m<best){best=m;lines=[a,b]}}
+  }
+  while((lines.some(line=>ctx.measureText(line).width>maxW)||font*lines.length*1.1>h*.72)&&font>26){font-=3;ctx.font='800 '+font+'px Arial'}
+  ctx.fillStyle='#f8fcff';ctx.textAlign='center';ctx.textBaseline='middle';
+  lines.forEach((s,i)=>ctx.fillText(s,w/2,h/2+(i-(lines.length-1)/2)*font*1.13,maxW));const texture=new T.CanvasTexture(canvas);texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;return texture;
+ }
+ function paintAnswer(mesh,value){
+   if(!T||!uiConfig||!mesh)return false;
+   const texture=makeGradientTexture(value);if(mesh.material.map)mesh.material.map.dispose();
+   mesh.material.map=texture;mesh.material.transparent=true;mesh.material.opacity=1;mesh.material.depthWrite=true;mesh.material.color.set(0xffffff);mesh.material.needsUpdate=true;
+   mesh.geometry.dispose();mesh.geometry=new T.PlaneGeometry(.34,.198);mesh.scale.set(1,1,1);mesh.userData.panelWidth=.34;mesh.userData.answer=value;mesh.userData.quizText=String(value);return true;
+ }
+ function paintQuestion(mesh,text){if(!mesh||!T||mesh.userData.quizQ===text)return;const formula=uiConfig.slug==='multiplication'||uiConfig.slug==='calculation';const label=formula?String(text).replace(/^¿Cuánto es\s*/,'').replace(/\?$/,'').replace(/\bx\b/g,'×'):text;const texture=makeGradientTexture(label,{w:1280,h:345,font:formula?180:130,margin:110,single:formula||String(label).length<27});if(mesh.material.map)mesh.material.map.dispose();mesh.material.map=texture;mesh.material.opacity=1;mesh.material.needsUpdate=true;mesh.material.color.set(0xffffff);mesh.geometry.dispose();mesh.geometry=new T.PlaneGeometry(1.05,.283);mesh.userData.quizQ=text}
+ function fit(obj,x,y,z,w,h){if(!obj||!anchor)return;const p=obj.geometry?.parameters||{},scale=Math.min(w/(p.width||1),h/(p.height||1));obj.scale.setScalar(scale);position(obj,x,y,z);if(fades.has(obj))obj.scale.multiplyScalar(fades.get(obj).scale)}
+ function viewerPose(frame,ref,camera){try{const p=frame?.getViewerPose(ref);if(p?.transform){const a=p.transform.position,b=p.transform.orientation;return {p:new T.Vector3(a.x,a.y,a.z),q:new T.Quaternion(b.x,b.y,b.z,b.w)}}}catch{}if(camera)return {p:camera.position.clone(),q:camera.quaternion.clone()};return null}
+ function ensureAnchor(frame,camera,ref){if(anchor)return;const pose=viewerPose(frame,ref,camera);if(!pose)return;const d=new T.Vector3(0,0,-1).applyQuaternion(pose.q);const yaw=Math.atan2(-d.x,-d.z);anchor={p:pose.p,q:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw)};createDecorations();}
+ function layoutQuest(camera,answers,hud,text){
+   if(!anchor)return;
+   paintQuestion(hud.question,text);
+   const music=!!hud.image,N=answers.length;
+   const columns=N<=5?N:N===6?3:N<=8?4:5;
+   const rows=Math.ceil(N/columns),span=columns<=4?1.88:1.97,step=span/Math.max(1,columns),stepY=.28;
+   const topY=music?-.17:-.05;
+   answers.forEach((mesh,i)=>{const row=Math.floor(i/columns),num=Math.min(columns,N-row*columns);const x=(i%columns-(num-1)/2)*step;fit(mesh,x,topY-row*stepY,-1.62,step*.87,.229)});
+   fit(hud.timer,.64,.69,-1.64,.57,.27);
+   fit(hud.score,-.64,.69,-1.64,.66,.28);
+   fit(hud.question,0,music?.39:.34,-1.65,1.43,music?.245:.30);
+   fit(hud.image,0,.11,-1.62,.37,.26);
+   fit(hud.rank,0,.07,-1.73,1.48,1.03);
+   fit(hud.restart,-.48,-.64,-1.64,.43,.20);
+   fit(hud.exit,.48,-.64,-1.64,.43,.20);
+   if(hud.restart&&!hud.exit)fit(hud.restart,0,-.64,-1.64,.49,.20);
+ }
+ function layoutNativePortrait(camera,answers,hud,text){
+   if(!anchor)return;paintQuestion(hud.question,text);
+   const ratio=Math.max(.35,innerWidth/innerHeight),span=Math.min(1.02,ratio*1.72),N=answers.length,columns=Math.min(3,N),rows=Math.ceil(N/columns),step=span/Math.max(1,columns),stepY=rows===4?.16:.205;
+   const music=!!hud.image,topY=music?-.065:.035;
+   answers.forEach((mesh,i)=>{const row=Math.floor(i/columns),num=Math.min(columns,N-row*columns),x=(i%columns-(num-1)/2)*step;fit(mesh,x,topY-row*stepY,-1.34,step*.89,stepY*.83)});
+   fit(hud.timer,0,music?.76:.66,-1.35,.41,.19);
+   fit(hud.score,0,topY-(rows-1)*stepY-.20,-1.35,.51,.18);
+   fit(hud.question,0,music?.54:.38,-1.35,span*.98,.20);
+   fit(hud.image,0,.24,-1.34,.27,.25);
+   fit(hud.rank,0,.09,-1.39,span*.98,1.02);
+   fit(hud.restart,-span*.22,-.65,-1.37,span*.43,.14);fit(hud.exit,span*.22,-.65,-1.37,span*.43,.14);
+   if(hud.restart&&!hud.exit)fit(hud.restart,0,-.65,-1.37,span*.55,.16);
+ }
+ function glyphTexture(value){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle=uiConfig.accent;x.font='700 75px Arial';x.textAlign='center';x.textBaseline='middle';x.shadowColor=uiConfig.accent;x.shadowBlur=15;x.fillText(value,64,66,100);return new T.CanvasTexture(c)}
+ function createDecorations(){
+   if(!anchor||decorations.length||!scene)return;const set=uiConfig.slug==='music'?['♪','♫','♬','𝄞']:uiConfig.slug==='capitals'?['N','S','E','O','°','✦','⌖']:uiConfig.slug==='calculation'?['+','−','×','÷','=','%']:['×','2','5','7','9','='];
+   // Periphery only, never inside the task-board bounds.
+   for(let i=0;i<20;i++){const sign=i%2?1:-1;const side=Math.floor(i/2);const z=-1.9-(side%3)*.25;const x=sign*(1.29+.18*(side%4));const y=-.82+((side*3)%10)*.18;
+     const sprite=new T.Sprite(new T.SpriteMaterial({map:glyphTexture(set[i%set.length]),transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending}));sprite.scale.setScalar(.105+(i%3)*.017);sprite.renderOrder=-2;sprite.name='Quiz ambient glyph';scene.add(sprite);decorations.push({sprite,x,y,z,offset:i*.73});
+   }
+   for(let i=0;i<6;i++){const ring=new T.Mesh(new T.TorusGeometry(.066,.003,6,36),new T.MeshBasicMaterial({color:uiConfig.accent,transparent:true,opacity:.19,depthWrite:false}));scene.add(ring);decorations.push({sprite:ring,x:(i<3?-1:1)*(1.27+(i%3)*.21),y:.82+(i%2)*.1,z:-2.06,offset:i*1.7})}
+ }
+ function updateDecorations(t){for(const d of decorations){position(d.sprite,d.x+.018*Math.sin(t*.00065+d.offset),d.y+.035*Math.sin(t*.00095+d.offset),d.z);if(!d.sprite.isSprite)d.sprite.rotation.z=t*.0002+d.offset}}
+ function getRay(frame,source,ref){
+   if(!frame||!source||!ref)return null;
+   try{const xr=source.targetRaySpace&&frame.getPose(source.targetRaySpace,ref);if(xr?.transform){const p=xr.transform.position,q=xr.transform.orientation;return new T.Raycaster(new T.Vector3(p.x,p.y,p.z),new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).normalize())}}catch{}
+   if(source.hand){try{const tip=frame.getJointPose(source.hand.get('index-finger-tip'),ref),wrist=frame.getJointPose(source.hand.get('wrist'),ref);if(tip&&wrist){const a=tip.transform.position,b=wrist.transform.position;const from=new T.Vector3(b.x,b.y,b.z),to=new T.Vector3(a.x,a.y,a.z);return new T.Raycaster(to,to.clone().sub(from).normalize())}}catch{}}
+   try{const xr=source.gripSpace&&frame.getPose(source.gripSpace,ref);if(xr?.transform){const p=xr.transform.position,q=xr.transform.orientation;return new T.Raycaster(new T.Vector3(p.x,p.y,p.z),new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).normalize())}}catch{}
+   return null;
+ }
+ function nearest(ray){if(!ray)return null;scene.updateMatrixWorld(true);return ray.intersectObjects(available.filter(m=>m?.visible),false)[0]||null;}
+ function makeWand(color){
+   const group=new T.Group();const shell=new T.MeshStandardMaterial({color:0x172b42,metalness:.45,roughness:.36});const glow=new T.MeshBasicMaterial({color});const silver=new T.MeshStandardMaterial({color:0x6a8bb0,metalness:.65,roughness:.28});
+   const core=new T.Mesh(new T.BoxGeometry(.061,.049,.142),shell);core.position.set(0,0,-.046);group.add(core);
+   const top=new T.Mesh(new T.BoxGeometry(.049,.021,.103),silver);top.position.set(0,.026,-.058);group.add(top);
+   const luminous=new T.Mesh(new T.BoxGeometry(.039,.008,.087),glow);luminous.position.set(0,.039,-.062);group.add(luminous);
+   const bob=new T.Mesh(new T.BoxGeometry(.040,.075,.05),shell);bob.position.set(0,-.052,-.007);bob.rotation.x=-.25;group.add(bob);
+   const nose=new T.Mesh(new T.CylinderGeometry(.026,.032,.042,12),silver);nose.rotation.x=Math.PI/2;nose.position.z=-.131;group.add(nose);
+   const rim=new T.Mesh(new T.TorusGeometry(.024,.005,8,24),glow);rim.position.z=-.155;group.add(rim);
+   const orb=new T.Mesh(new T.SphereGeometry(.014,10,8),glow);orb.position.z=-.159;group.add(orb);
+   group.name='Quiz light controller';group.renderOrder=5;return group;
+ }
+ function beamMesh(color,opacity,radius){const material=new T.MeshBasicMaterial({color,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending});const mesh=new T.Mesh(new T.CylinderGeometry(radius,radius,1,8),material);mesh.visible=false;mesh.name='Quiz aim guide';scene.add(mesh);return mesh}
+ function setBeam(mesh,start,end){const delta=end.clone().sub(start);const distance=delta.length();if(distance<.04){mesh.visible=false;return}mesh.visible=true;mesh.scale.y=distance;mesh.position.copy(start).addScaledVector(delta,.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize())}
+ function makeAim(source){
+   const color=colorFor(source),g=source.hand?null:makeWand(color);if(g)scene.add(g);
+   const beam=beamMesh(color,source.hand?.14:.24,source.hand?.002:.0025);
+   const reticle=new T.Mesh(new T.RingGeometry(.012,.019,24),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.82,depthWrite:false,blending:T.AdditiveBlending}));reticle.visible=false;reticle.name='Quiz aim reticle';scene.add(reticle);
+   return {g,beam,reticle,source,color};
+ }
+ const yAxis=()=>new T.Vector3(0,1,0),forward=()=>new T.Vector3(0,0,-1);
+ function updateAim(rec,ray){
+   if(!ray){if(rec.g)rec.g.visible=false;rec.beam.visible=false;rec.reticle.visible=false;return}
+   const direction=ray.ray.direction,origin=ray.ray.origin;const hit=nearest(ray);
+   if(rec.g){rec.g.visible=true;rec.g.position.copy(origin);rec.g.quaternion.setFromUnitVectors(forward(),direction)}
+   const start=origin.clone().addScaledVector(direction,rec.g?.16:.025);
+   const end=hit?.point||origin.clone().addScaledVector(direction,2.1);
+   setBeam(rec.beam,start,end);rec.reticle.visible=!!hit;
+   if(hit){rec.reticle.position.copy(hit.point).addScaledVector(direction,-.015);rec.reticle.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),direction.clone().negate())}
+ }
+ function fire(ray,hit,source){
+   if(!T||!scene||!ray)return;
+   const color=colorFor(source),direction=ray.ray.direction,from=ray.ray.origin.clone().addScaledVector(direction,source?.hand?.02:.17);
+   const to=hit?.point||ray.ray.origin.clone().addScaledVector(direction,4);const length=from.distanceTo(to);if(length<.035)return;
+   if(source?.targetRayMode==='screen')return;if(source?.hand){burstAt(to,color,14,.18);return}
+   const group=new T.Group();const outer=new T.Mesh(new T.CylinderGeometry(.017,.017,.24,10),new T.MeshBasicMaterial({color,transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending}));outer.rotation.x=Math.PI/2;group.add(outer);
+   const inner=new T.Mesh(new T.CylinderGeometry(.008,.008,.24,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));inner.rotation.x=Math.PI/2;group.add(inner);group.quaternion.setFromUnitVectors(forward(),direction);group.position.copy(from);group.name='Quiz light pulse';scene.add(group);bolts.push({group,from,to,start:performance.now(),duration:clamp(length*80,65,210),color});
+ }
+ function burstAt(pos,color,n=28,size=.22){if(!T||!scene||!pos)return;const geometry=new T.BufferGeometry(),pts=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){pts[i*3]=pos.x;pts[i*3+1]=pos.y;pts[i*3+2]=pos.z;let v=new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(size*(.6+Math.random()));vel.push(v)}geometry.setAttribute('position',new T.BufferAttribute(pts,3));const mat=new T.PointsMaterial({color,size:.019,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending});const points=new T.Points(geometry,mat);scene.add(points);const ring=new T.Mesh(new T.RingGeometry(.015,.023,40),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}));ring.name='Quiz answer dissolve';ring.position.copy(pos);if(anchor)ring.quaternion.copy(anchor.q);scene.add(ring);bursts.push({points,ring,vel,position:pos.clone(),start:performance.now(),duration:530})}
+ function feedback(mesh,success){if(!mesh)return;if(success){mesh.material.color.set(0x84ffcc);burstAt(mesh.position,0x80ffc8,55,.52);fades.set(mesh,{start:performance.now(),scale:1});for(const item of available){if(item!==mesh&&item.material){item.material.opacity=.48;item.material.transparent=true}}}else{mesh.material.color.set(0xff656f);burstAt(mesh.position,0xff5577,22,.20)}}
+ function resetCards(answers){fades.clear();for(const mesh of answers){mesh.visible=true;mesh.material.color.set(0xffffff);mesh.material.opacity=1;mesh.material.transparent=true;}}
+ function disposeObject(obj){scene.remove(obj);obj.traverse?.(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
+ function updateEffects(t){for(let i=bolts.length-1;i>=0;i--){const b=bolts[i],p=clamp((t-b.start)/b.duration,0,1);b.group.position.copy(b.from).lerp(b.to,p);if(p>=1){disposeObject(b.group);bolts.splice(i,1)}}for(let i=bursts.length-1;i>=0;i--){const b=bursts[i],p=clamp((t-b.start)/b.duration,0,1);const pts=b.points.geometry.attributes.position.array;for(let j=0;j<b.vel.length;j++){const v=b.vel[j];pts[j*3]=b.position.x+v.x*p;pts[j*3+1]=b.position.y+v.y*p;pts[j*3+2]=b.position.z+v.z*p}b.points.geometry.attributes.position.needsUpdate=true;b.points.material.opacity=1-p;b.ring.scale.setScalar(1+7*p);b.ring.material.opacity=(1-p)*.85;if(p>=1){disposeObject(b.points);disposeObject(b.ring);bursts.splice(i,1)}}for(const [mesh,f] of fades){const p=clamp((t-f.start)/300,0,1);f.scale=1-.80*p;mesh.material.opacity=1-p;if(p>=1){mesh.visible=false;}}}
+ function trigger(source,ray,t,kind){
+   if(!source||!ray)return;let state=pressStates.get(source);if(!state){state={last:-Infinity,pressed:false,suppressSelect:false};pressStates.set(source,state);}
+   if(kind==='selectstart'){if(state.pressed)return;state.pressed=true;state.suppressSelect=true;state.last=t;rayCallback(ray,source);return}
+   if(kind==='gamepad'){if(state.pressed||t-state.last<180)return;state.pressed=true;state.suppressSelect=true;state.last=t;rayCallback(ray,source);return}
+   if(kind==='select'){if(state.suppressSelect){state.suppressSelect=false;return}if(t-state.last<220)return;state.last=t;rayCallback(ray,source);return}
+ }
+ function bindSession(session){
+   if(!session)return;for(const type of ['selectstart','select','selectend'])session.addEventListener(type,event=>{
+     const src=event.inputSource;if(!src)return;const t=performance.now(),state=pressStates.get(src);if(type==='selectend'){if(state){state.pressed=false;setTimeout(()=>{if(!state.pressed)state.suppressSelect=false},280)}return}
+     const ray=getRay(event.frame,src,renderer.xr.getReferenceSpace());if(ray)trigger(src,ray,t,type)
+   });
+ }
+ function nearHand(frame,source,ref,t){
+   if(!source.hand||!frame?.getJointPose)return;let tip;try{const j=source.hand.get('index-finger-tip');tip=frame.getJointPose(j,ref)}catch{}if(!tip)return;
+   const p=tip.transform.position,pt=new T.Vector3(p.x,p.y,p.z);let old=touchStates.get(source);if(!old){old={mesh:null,time:-Infinity};touchStates.set(source,old)}
+   let mesh=null;for(const m of available){if(!m?.visible)continue;const local=m.worldToLocal(pt.clone());const g=m.geometry?.parameters||{};if(Math.abs(local.x)<(g.width||.3)*.51&&Math.abs(local.y)<(g.height||.18)*.51&&Math.abs(local.z)<.075){mesh=m;break}}
+   if(!mesh){old.mesh=null;return}if(mesh===old.mesh||t-old.time<450)return;old.mesh=mesh;old.time=t;
+   const ray=new T.Raycaster(pt.clone().addScaledVector(new T.Vector3(0,0,1).applyQuaternion(mesh.quaternion),.06),new T.Vector3(0,0,-1).applyQuaternion(mesh.quaternion));
+   trigger(source,ray,t,'select');
+ }
+ function frame(t,frame,camera,answers,hud,text,over){
+   if(!T||!scene)return;
+   // Use real reference-space head pose on first immersive frame, never a camera that is
+   // still waiting for its first WebXR update.
+   const session=renderer.xr.getSession(),ref=session?renderer.xr.getReferenceSpace():null;
+   available=over?[hud.restart,hud.exit].filter(Boolean):answers;
+   if(session&&frame&&ref){
+      ensureAnchor(frame,camera,ref);if(!QuizUI.isQuest()&&innerHeight>innerWidth)layoutNativePortrait(camera,answers,hud,text);else layoutQuest(camera,answers,hud,text);updateDecorations(t);scene.updateMatrixWorld(true);
+      const current=new Set(session.inputSources||[]);
+      for(const src of current){if(src.targetRayMode==='screen')continue;let rec=records.get(src);if(!rec){rec=makeAim(src);records.set(src,rec)}const ray=getRay(frame,src,ref);updateAim(rec,ray);
+        if(src.hand)nearHand(frame,src,ref,t);
+        else if(src.gamepad){let state=pressStates.get(src);const pressed=!!src.gamepad.buttons?.[0]?.pressed;if(pressed&&ray)trigger(src,ray,t,'gamepad');else if(state?.pressed){state.pressed=false;setTimeout(()=>{if(!state.pressed)state.suppressSelect=false},280)}}
+      }
+      for(const [src,r] of records)if(!current.has(src)){if(r.g)disposeObject(r.g);disposeObject(r.beam);disposeObject(r.reticle);records.delete(src)}
+   }
+   updateEffects(t);
+ }
+ function init(three,newScene,newRenderer,config,cb){T=three;scene=newScene;renderer=newRenderer;uiConfig=config;rayCallback=cb;anchor=null;records=new Map();decorations=[];bolts=[];bursts=[];fades=new Map();pressStates=new WeakMap();touchStates=new WeakMap();available=[];}
+ function getFades(){return fades}
+ return {init,paintAnswer,paintQuestion,bindSession,frame,feedback,resetCards,fire,getFades,getRay,nearest};
 })();
 
 
@@ -495,7 +662,7 @@ const QuizUI=(()=>{
         scene.add(questionImageMesh);
       }
 
-      function updateAnswerPanel(mesh, value) {
+      function updateAnswerPanel(mesh, value) { if(QuizAR.paintAnswer(mesh,value))return;
         const fontSize = 75 * resolutionFactor;
         const padding  = 40 * resolutionFactor;
         const tmpCanvas = document.createElement('canvas');
@@ -712,39 +879,38 @@ const QuizUI=(()=>{
       correctResponseTimes.push(performance.now()-currentQuestionStartTime);
       correctCount++;
       document.getElementById('successSound').cloneNode().play().catch(()=>{});
-      createSparksEffect(mesh.position);
-      if(questionMesh)questionMesh.visible=false;
-      if(questionImageMesh)questionImageMesh.visible=false;
-      answers.forEach(a=>a.visible=false);
+      QuizAR.feedback(mesh,true);
       setTimeout(()=>{
-        if(!gameOver){generateQuestion();if(questionMesh)questionMesh.visible=true;
+        if(!gameOver){generateQuestion();QuizAR.resetCards(answers);if(questionMesh)questionMesh.visible=true;
         if(questionImageMesh)questionImageMesh.visible=true;
-        answers.forEach(a=>a.visible=true);}
+        }
         hasCollided=false;
       },1000);
     }else{
       wrongCount++;
       document.getElementById('errorSound').cloneNode().play().catch(()=>{});
-      mesh.material.color.set(0xff5555);
+      QuizAR.feedback(mesh,false);
       setTimeout(()=>{mesh.material.color.set(0xffffff);hasCollided=false;},500);
     }
   }
-  function applyQuizRay(ray){
-    if(!ray||!gameReady||hasCollided)return;
+  function applyQuizRay(ray,source=null){
+    if(!ray||!gameReady)return;
     const available=(gameOver?[restartButtonMesh,exitButtonMesh]:answers).filter(m=>m&&m.visible);
     scene.updateMatrixWorld(true);
     const hit=ray.intersectObjects(available,false)[0];
-    if(hit)chooseARMesh(hit.object);
+    if(source)QuizAR.fire(ray,hit,source);
+    if(hit&&!hasCollided)chooseARMesh(hit.object);
   }
   async function beginQuizSpatial(xrSession){
     const overlay=document.getElementById('overlay');
     renderer.domElement.className='quiz-ar-canvas';
     renderer.xr.setReferenceSpaceType('local');
+    QuizAR.init(THREE,scene,renderer,QuizUI.getConfig(),applyQuizRay);
     try{
       if(xrSession){
         renderer.xr.enabled=true;
         await renderer.xr.setSession(xrSession);
-        xrSession.addEventListener('select',e=>applyQuizRay(QuizUI.rayFromXR(THREE,e,renderer)));
+        QuizAR.bindSession(xrSession);
       }else{
         renderer.xr.enabled=false;
         QuizUI.attachMotion(THREE);
@@ -832,7 +998,7 @@ const QuizUI=(()=>{
         ctx.font = 'Bold ' + (24 * resolutionFactor) + 'px Arial';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`Aciertos: ${correctCount} | Fallos: ${wrongCount}`, canvas.width/2, canvas.height/2, canvas.width*.88);
+        ctx.font='800 '+(16*resolutionFactor)+'px Arial'; ctx.fillStyle='#b8e4f2'; ctx.fillText('ACIERTOS',canvas.width*.26,canvas.height*.27,canvas.width*.43); ctx.fillText('FALLOS',canvas.width*.74,canvas.height*.27,canvas.width*.43); ctx.font='Bold '+(39*resolutionFactor)+'px Arial'; ctx.fillStyle='#a5ffce'; ctx.fillText(String(correctCount),canvas.width*.26,canvas.height*.67,canvas.width*.43); ctx.fillStyle='#ffadb5'; ctx.fillText(String(wrongCount),canvas.width*.74,canvas.height*.67,canvas.width*.43);
         texture.needsUpdate = true;
       }
 
@@ -841,12 +1007,13 @@ const QuizUI=(()=>{
       }
 
       function render(timestamp, xrFrame) {
-        if(QuizUI.currentMode()==='camera'){QuizUI.orient(camera);QuizUI.layoutCamera(camera,answers,originalAnswerTransforms,{question:questionMesh,image:questionImageMesh,timer:countdownMesh,score:scoreMesh,rank:leaderboardMesh,restart:restartButtonMesh,exit:exitButtonMesh});}
+        QuizAR.frame(timestamp,xrFrame,camera,answers,{question:questionMesh,image:questionImageMesh,timer:countdownMesh,score:scoreMesh,rank:leaderboardMesh,restart:restartButtonMesh,exit:exitButtonMesh},questionText,gameOver);
+          if(QuizUI.currentMode()==='camera'){QuizUI.orient(camera);QuizUI.layoutCamera(camera,answers,originalAnswerTransforms,{question:questionMesh,image:questionImageMesh,timer:countdownMesh,score:scoreMesh,rank:leaderboardMesh,restart:restartButtonMesh,exit:exitButtonMesh});}
           renderer.render(scene, camera);
         answers.forEach((mesh, index) => {
           if (originalAnswerTransforms && originalAnswerTransforms[index]) {
             const baseY = originalAnswerTransforms[index].position.y;
-            mesh.position.y = baseY + (QuizUI.currentMode()==="camera"?0:0.02) * Math.sin(timestamp * 0.005 + index);
+
           }
         });
 
@@ -890,76 +1057,7 @@ const QuizUI=(()=>{
           }
         }
 
-        const session = renderer.xr.getSession();
-        let interactionPoints = [];
-        if (session && xrFrame) {
-          for (const inputSource of session.inputSources) {
-            if (inputSource.hand) {
-              const indexTip = inputSource.hand.get('index-finger-tip');
-              if (indexTip) {
-                const jointPose = xrFrame.getJointPose(indexTip, renderer.xr.getReferenceSpace());
-                if (jointPose) {
-                  interactionPoints.push(new THREE.Vector3(
-                    jointPose.transform.position.x,
-                    jointPose.transform.position.y,
-                    jointPose.transform.position.z
-                  ));
-                }
-              }
-            }
-          }
         }
-        if (session && interactionPoints.length === 0) {
-          let cameraPos = new THREE.Vector3();
-          camera.getWorldPosition(cameraPos);
-          interactionPoints.push(cameraPos);
-        }
-
-        if (!gameOver) {
-          for (let panel of answers) {
-            const panelPos = new THREE.Vector3();
-            panel.getWorldPosition(panelPos);
-            for (const pt of interactionPoints) {
-              const dist = pt.distanceTo(panelPos);
-              if (dist < collisionThreshold && !hasCollided) {
-                hasCollided = true;
-                if (panel.userData.answer === correctAnswer) {
-                  const responseTime = performance.now() - currentQuestionStartTime;
-                  correctResponseTimes.push(responseTime);
-                  correctCount++;
-                  const successSound = document.getElementById('successSound');
-                  const clone = successSound.cloneNode();
-                  clone.play().catch(e => console.error(e));
-                  createSparksEffect(panel.position);
-                  if (questionMesh) questionMesh.visible = false;
-                  if (questionImageMesh) questionImageMesh.visible = false;
-                  answers.forEach(a => a.visible = false);
-                  setTimeout(() => {
-                    if (!gameOver) {
-                      generateQuestion();
-                      if (questionMesh) questionMesh.visible = true;
-                      if (questionImageMesh) questionImageMesh.visible = true;
-                      answers.forEach(a => a.visible = true);
-                    }
-                    hasCollided = false;
-                  }, 1000);
-                } else {
-                  wrongCount++;
-                  const errorSound = document.getElementById('errorSound');
-                  const errorClone = errorSound.cloneNode();
-                  errorClone.play().catch(e => console.error(e));
-                  answers.forEach(a => a.material.color.set(0xff0000));
-                  setTimeout(() => {
-                    answers.forEach(a => a.material.color.set(0xffffff));
-                    hasCollided = false;
-                  }, 500);
-                }
-                return;
-              }
-            }
-          }
-        }
-      }
 
       async function endGame() {
         gameOver = true;
