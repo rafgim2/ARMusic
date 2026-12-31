@@ -7,88 +7,94 @@
 <meta name="description" content="Practica cómo reconocer y nombrar las notas musicales con un juego educativo de preguntas y respuestas en el navegador.">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <style>
-      body { margin: 0; overflow: hidden; font-family: sans-serif; }
-      /* Overlay del menú inicial */
-      #overlay {
-        position: absolute;
-        padding-top: 100px;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: #FFFFE0; /* amarillo claro */
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
-        color: #fff;
-        text-align: center;
-        z-index: 10;
-        box-sizing: border-box;
-        padding: 20px;
-      }
-      #overlay a {
-        font-size: 14px;
-        margin-top: -10px;
-        margin-bottom: 20px;
-        color: blue;
-        text-decoration: none;
-      }
-      #overlay .respuestas-container {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 20px;
-      }
-      #overlay .respuestas-container label {
-        font-size: 14px;
-        color: black;
-      }
-      #overlay .respuestas-container select {
-        font-size: 14px;
-      }
-      #overlay img {
-        border-radius: 20px;
-        max-width: 15%;
-      }
-      /* Tabla preview (leaderboard) */
-      #leaderboardPreview {
-        max-width: 80%;
-        max-height: 120px;
-        overflow-y: auto;
-        background-color: #fff;
-        color: #000;
-        font-size: 12px;
-        margin-bottom: 20px;
-        border: 1px solid #000;
-        border-radius: 6px;
-        padding: 4px;
-      }
-      #leaderboardPreview table {
-        border-collapse: collapse;
-        width: 100%;
-      }
-      #leaderboardPreview th, #leaderboardPreview td {
-        border: 1px solid #666;
-        padding: 4px;
-        text-align: center;
-      }
-      @media (orientation: portrait) {
-        #overlay img {
-          max-width: 70%;
-        }
-      }
-      /* Estilos para la versión HTML */
-      #gameContainer {
-        padding: 20px;
-        text-align: center;
-        overflow-y: auto;
-      }
-      #gameContainer button {
-        -webkit-appearance: none;
-        border-radius: 6px;
-      }
-    </style>
+:root{color-scheme:dark;--bg:#0b1425;--paper:#121f34;--text:#f4f8ff;--muted:#a9bad0;--stroke:#ffffff17}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0!important;min-height:100dvh;color:var(--text);background:radial-gradient(ellipse at 10% 12%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),radial-gradient(ellipse at 90% 80%,#20304a 0%,transparent 42%),#0b1425;overflow:auto!important}
+button,input,select{font:inherit;touch-action:manipulation}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#overlay{position:relative!important;z-index:10;min-height:100dvh!important;height:auto!important;display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;grid-template-rows:auto 1fr auto;gap:clamp(16px,3vw,34px);align-items:stretch!important;justify-content:center!important;max-width:1180px;width:100%!important;padding:clamp(14px,3.8vw,42px)!important;margin:0 auto;background:transparent!important;overflow:visible!important;color:var(--text)!important;text-align:left!important}
+#overlay .quiz-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#overlay .quiz-back,#overlay .quiz-credit{display:inline-flex!important;margin:0!important;font-size:13px!important;font-weight:650;color:var(--muted)!important;align-items:center;gap:6px;min-height:38px;text-decoration:none}
+#overlay .quiz-back:hover,#overlay .quiz-credit:hover{color:var(--text)!important}
+#overlay .quiz-brand{letter-spacing:.13em;font-weight:800;font-size:12px;text-transform:uppercase;color:var(--accent)}
+.quiz-hero,.quiz-config{min-width:0;border:1px solid var(--stroke);border-radius:24px;overflow:hidden;background:linear-gradient(148deg,#192940c9,#0d182a);box-shadow:0 24px 70px #0006}
+.quiz-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:430px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 21%,#18253b),#101b2c)}
+.quiz-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#07111d33 45%,#07111deb 76%,#07111d 100%);z-index:1;pointer-events:none}
+#overlay .quiz-hero img{position:absolute;inset:0;width:100%!important;height:68%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;object-position:center}
+.quiz-hero-copy{position:relative;z-index:2;padding:clamp(22px,4vw,36px);text-shadow:0 2px 12px #0008}
+.quiz-kicker{display:flex;align-items:center;gap:8px;letter-spacing:.15em;font-size:11px;font-weight:850;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.quiz-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.quiz-hero h1{font-size:clamp(32px,5.1vw,56px);line-height:1.04;letter-spacing:-.04em;margin:0 0 12px;font-weight:850;color:white}
+.quiz-hero p{margin:0;color:#e2ecfa;line-height:1.6;font-size:clamp(14px,1.8vw,17px)}
+.quiz-hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.quiz-hero-badges span{font-size:12px;font-weight:750;padding:7px 10px;border:1px solid #ffffff26;background:#0a152dbb;border-radius:99px;color:#edffff}
+.quiz-config{padding:clamp(18px,3.2vw,32px);display:flex;flex-direction:column;gap:14px}
+.quiz-config h2{color:#fff;font-size:clamp(22px,3vw,29px);letter-spacing:-.03em;line-height:1.1;margin:0}
+.quiz-config .desc{color:var(--muted);font-size:13px;line-height:1.4;margin:0}
+.quiz-row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--stroke);border-radius:14px;background:#ffffff06}
+.quiz-row label{color:#eaf2ff;font-weight:760;font-size:13px;display:block}
+.quiz-row .minor{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-top:3px}
+#overlay #numAnswers,#overlay #playerName{border:1px solid #ffffff2a;border-radius:10px;background:#091322;color:#fff;min-height:44px;padding:8px 12px;font-size:16px;outline:none}
+#overlay #numAnswers{min-width:78px;text-align:center}
+#overlay #playerName{width:100%;margin:0;box-sizing:border-box}
+.quiz-alias-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.quiz-ranking{border:1px solid var(--stroke);border-radius:14px;padding:12px;background:#091523aa}
+.quiz-rank-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#f5f8ff;font-weight:800}
+.quiz-rank-title a{color:var(--accent)!important;font-size:11px!important;text-decoration:none;margin:0!important}
+#overlay #leaderboardPreview{width:100%!important;max-width:none!important;height:auto;min-height:56px;max-height:144px!important;background:none!important;color:var(--text)!important;border:0!important;padding:5px 0 0!important;margin:0!important;font-size:12px!important;overflow:auto}
+#leaderboardPreview table,#leaderboard table{width:100%;border:0!important;border-collapse:collapse}
+#leaderboardPreview td,#leaderboardPreview th,#leaderboard td,#leaderboard th{border:0!important;border-bottom:1px solid #ffffff12!important;padding:7px 5px!important;text-align:left!important}
+#leaderboardPreview th,#leaderboard th{color:var(--muted);font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+#leaderboardPreview td:last-child,#leaderboardPreview th:last-child,#leaderboard td:last-child,#leaderboard th:last-child{text-align:right!important;color:var(--accent)}
+#leaderboardPreview p{color:var(--muted);margin:8px 0;font-size:12px}
+.quiz-mode-info{color:var(--muted);font-size:12px;line-height:1.4;margin:0}
+.quiz-mode-list{display:grid;gap:8px}
+.quiz-mode{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:15px;background:#172a41;border:1px solid #ffffff25;color:#eff8ff;text-align:left;min-height:57px;transition:transform .15s,filter .15s,background .15s}
+.quiz-mode b{display:block;font-size:15px;line-height:1.2}.quiz-mode small{display:block;font-size:11px;color:#bacbdf;margin-top:4px;line-height:1.35}.quiz-mode .mode-icon{font-size:21px;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#ffffff14}.quiz-mode .mode-arrow{margin-left:auto;font-size:22px;opacity:.8}
+.quiz-mode.primary-mode{color:#08121f;background:linear-gradient(120deg,var(--accent),var(--accent2));font-weight:800;border-color:#fff5;box-shadow:0 9px 28px color-mix(in srgb,var(--accent) 24%,transparent)}
+.quiz-mode.primary-mode small{color:#102235d4}.quiz-mode:hover{transform:translateY(-2px);filter:brightness(1.13)}.quiz-mode:disabled{opacity:.55;cursor:progress;transform:none}
+.quiz-mode[hidden]{display:none!important}.quiz-warning{color:#ffe0a6;font-size:12px;margin:0;line-height:1.4;min-height:0}
+.quiz-footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:11px}
+.quiz-music-toggle{color:var(--muted);background:#ffffff08;border:1px solid #ffffff18;border-radius:99px;padding:8px 11px;font-size:12px;white-space:nowrap}
+.quiz-music-toggle[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,#ffffff15)}
+#gameContainer{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:100dvh!important;height:auto!important;width:100%!important;color:#eff6ff!important;background:transparent!important;overflow:visible!important;gap:14px!important;padding:72px clamp(12px,4vw,40px) 25px!important;margin:0!important;text-align:center!important}
+#gameContainer>div,#gameContainer>button{margin:0!important}
+.quiz-game-top{position:absolute;top:15px;left:clamp(14px,3vw,36px);right:clamp(14px,3vw,36px);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.quiz-exit{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:11px;background:#081324dc;border:1px solid #ffffff30;color:#eef8ff;font-weight:700;font-size:13px;box-shadow:0 4px 14px #0004}
+#gameContainer #question{width:min(100%,760px);padding:clamp(16px,3vw,30px)!important;font-size:clamp(22px,4.2vw,42px)!important;line-height:1.22!important;font-weight:850;color:#fff;background:linear-gradient(145deg,#172e4b,#101f35);border:1px solid color-mix(in srgb,var(--accent) 40%,#ffffff16);border-radius:22px;box-shadow:0 12px 32px #0005;text-wrap:balance}
+#gameContainer #question:empty{display:none}
+#gameContainer #questionImage:not(:empty){border-radius:16px;background:#f9fbff;padding:8px;box-shadow:0 10px 24px #0005}
+#gameContainer #questionImage img{display:block!important;max-height:150px;max-width:min(40vw,200px)!important;width:auto!important;margin:0!important;object-fit:contain}
+#gameContainer #answers{display:grid!important;width:min(100%,800px);grid-template-columns:repeat(auto-fit,minmax(min(126px,44%),1fr));gap:10px!important;justify-content:center!important}
+#gameContainer #answers[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gameContainer #answers[data-count="6"],#gameContainer #answers[data-count="9"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gameContainer #answers[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gameContainer #answers[data-count="10"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){#gameContainer #answers[data-count="8"],#gameContainer #answers[data-count="10"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#gameContainer #answers:empty{display:none!important}
+#gameContainer #answers button,#gameContainer>button{min-height:clamp(58px,10vh,90px);color:#eaf7ff;background:linear-gradient(160deg,#253e5b,#122339);border:1px solid color-mix(in srgb,var(--accent) 42%,#ffffff30);box-shadow:inset 0 1px 0 #ffffff31,0 5px 0 #060e1b,0 9px 22px #0005;border-radius:15px!important;font-size:clamp(17px,3vw,27px)!important;font-weight:850;padding:10px!important;overflow-wrap:anywhere;transition:transform .12s,filter .12s;cursor:pointer}
+#gameContainer #answers button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+#gameContainer #answers button:active{transform:translateY(3px);box-shadow:none}
+#gameContainer #answers button[style*="lightgreen"]{background:linear-gradient(150deg,#1d8052,#0e503b)!important;border-color:#6bf5aa;color:white;box-shadow:0 0 22px #33e28c99!important}
+#gameContainer #answers button[style*="red"]{background:linear-gradient(150deg,#b73f4e,#6e1d35)!important;border-color:#ff7f8e;color:white;box-shadow:0 0 22px #ff536d99!important}
+#gameContainer #countdown,#gameContainer #score{font-size:clamp(16px,3vw,22px)!important;color:var(--muted);font-weight:760;font-variant-numeric:tabular-nums;padding:7px 12px;background:#101d31aa;border:1px solid #ffffff17;border-radius:12px}
+#gameContainer #countdown{order:-2;color:var(--accent);min-width:min(100%,180px)}
+#gameContainer #score{order:10}
+#gameContainer #leaderboard{order:11;background:#0a1424e8!important;color:white!important;width:min(100%,650px)!important;max-width:none!important;max-height:240px!important;border-radius:16px!important;border:1px solid #ffffff20!important;padding:14px!important;font-size:13px!important;overflow:auto}
+#gameContainer #leaderboard:empty{display:none}
+#gameContainer>button{order:12;min-height:48px!important;padding:12px 30px!important;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#081322;font-size:16px!important}
+.quiz-ar-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:2}
+.quiz-camera-view{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#081322}
+body.quiz-camera{overflow:hidden!important;background:#000}.quiz-camera-bar{position:fixed;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:4;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:none}.quiz-camera-bar button{pointer-events:auto}.quiz-camera-hint{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;font-size:12px;max-width:85vw;text-align:center;color:#fff;background:#081324d9;border:1px solid #fff3;padding:8px 13px;border-radius:99px;pointer-events:none;white-space:normal}
+@media(max-width:730px){#overlay{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 1fr auto;gap:12px;padding:12px 14px 20px!important}.quiz-hero{min-height:220px;height:clamp(220px,32vh,270px)}#overlay .quiz-hero img{height:100%!important}.quiz-config{gap:12px;padding:18px}.quiz-hero-copy{padding:20px}.quiz-hero h1{font-size:34px}.quiz-hero p{font-size:13px}.quiz-hero-badges{margin-top:10px}.quiz-footer{flex-wrap:wrap}.quiz-config h2{font-size:23px}.quiz-hero::before{background:linear-gradient(180deg,transparent,#07111d1f 20%,#07111de5 70%,#07111d 100%)}}
+@media(max-height:520px) and (orientation:landscape){#overlay{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:10px 14px!important;align-content:start}.quiz-hero{min-height:350px}.quiz-config{padding:15px;gap:8px}.quiz-hero-copy{padding:20px}.quiz-hero h1{font-size:30px}.quiz-config h2{font-size:21px}.quiz-row{padding:7px 10px}.quiz-mode{min-height:48px;padding:8px}.quiz-mode small{margin-top:2px}.quiz-card-desc{display:none}.quiz-game-top{top:7px}#gameContainer{padding:48px 16px 14px!important;gap:8px!important;justify-content:flex-start!important}#gameContainer #question{padding:12px!important;font-size:25px!important}#gameContainer #questionImage img{max-height:80px}#gameContainer #answers button{min-height:44px!important;font-size:18px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
   </head>
   <body>
     <!-- Audios -->
@@ -117,7 +123,7 @@
       };
 
       const appFirebase = initializeApp(firebaseConfig);
-      const analytics = getAnalytics(appFirebase);
+      try { getAnalytics(appFirebase); } catch(error) { console.warn("Analytics no disponible"); }
       const db = getFirestore(appFirebase);
 
       async function updateLeaderboardPreview(numAnswers) {
@@ -135,14 +141,14 @@
           });
 
           const container = document.getElementById('leaderboardPreview');
-          container.innerHTML = "";
+          if(!container)return; container.innerHTML = "";
           if (results.length > 0) {
             let html = "<table style='margin:0 auto;'>";
             html += "<tr><th>Pos</th><th>Nombre</th><th>Puntos</th></tr>";
             for (let i = 0; i < results.length; i++) {
               html += `<tr>
                 <td>${i+1}</td>
-                <td>${results[i].name}</td>
+                <td>${String(results[i].name??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</td>
                 <td>${results[i].score}</td>
               </tr>`;
             }
@@ -153,14 +159,168 @@
           }
         } catch (err) {
           console.error("Error cargando top 3:", err);
-          document.getElementById('leaderboardPreview').innerHTML =
+          (document.getElementById('leaderboardPreview') || document.createElement('div')).innerHTML =
             "<p>Error cargando clasificación.</p>";
         }
       }
 
       /***** 2) AR y lógica del juego Notas Musicales *****/
       import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.138.0/build/three.module.js';
-      import { ARButton } from 'https://cdn.jsdelivr.net/npm/three@0.138.0/examples/jsm/webxr/ARButton.js';
+// Device-adaptive launch and camera-based spatial game view. All quiz logic and scoring stay in the individual game.
+const QuizUI=(()=>{
+ const shot=()=>navigator.userAgent||'';
+ const quest=()=>/OculusBrowser|Meta Quest|Quest [123]|Oculus Quest/i.test(shot());
+ const mobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(shot())||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const cameraAvailable=()=>mobile()&&window.isSecureContext&&typeof navigator.mediaDevices?.getUserMedia==='function'&&('DeviceOrientationEvent' in window);
+ let mode='menu',stream=null,video=null,orientListener=null,baseline=null,angles=null,chosen=null,menuMusic=null,musicEnabled=true,session=null,config=null,busy=false;
+ const read=(key,d)=>{try{return JSON.parse(localStorage.getItem('arschool:'+key))??d}catch{return d}};
+ const save=(key,v)=>{try{localStorage.setItem('arschool:'+key,JSON.stringify(v))}catch{}};
+ const node=(s)=>document.querySelector(s);
+ function panelGradient(ctx,canvas){const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,config?.panel1||'#28476b');g.addColorStop(1,config?.panel2||'#102136');return g}
+ function panelStroke(ctx){ctx.save();ctx.strokeStyle=config?.accent||'#69d9ff';ctx.globalAlpha=.72;ctx.lineWidth=Math.max(2,ctx.canvas.width*.012);ctx.stroke();ctx.restore()}
+ function initMusic(){
+  musicEnabled=read('music',true);
+  menuMusic=document.createElement('audio');menuMusic.src='https://rafgim2.github.io/ARSchoolQuiz/menu-theme.mp3';menuMusic.loop=true;menuMusic.preload='none';menuMusic.volume=.24;
+  document.body.append(menuMusic);
+  let unlock=()=>resumeMenuMusic();window.addEventListener('pointerdown',unlock,{once:true});window.addEventListener('keydown',unlock,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)menuMusic?.pause();else resumeMenuMusic()});
+  const btn=node('#menuMusicToggle');if(btn){const sync=()=>{btn.textContent=musicEnabled?'♪ Música: Sí':'♪ Música: No';btn.setAttribute('aria-pressed',String(musicEnabled))};sync();btn.onclick=()=>{musicEnabled=!musicEnabled;save('music',musicEnabled);sync();musicEnabled?resumeMenuMusic():menuMusic.pause()}}
+ }
+ function resumeMenuMusic(){if(menuMusic&&mode==='menu'&&!busy&&musicEnabled&&!document.hidden)menuMusic.play().catch(()=>{})}
+ function stopMusic(){menuMusic?.pause()}
+ const unlockedVolume=new Map();let gameAudioStarted=false;
+ function unlockGameAudio(){
+   // Desbloqueo silencioso en el gesto de entrada. Los efectos de juego se clonan,
+   // así que los medios originales jamás deben permanecer reproduciéndose.
+   gameAudioStarted=false;
+   for(const id of ['successSound','errorSound','timerSound']){
+     const a=document.getElementById(id);if(!a)continue;
+     const original=unlockedVolume.has(a)?unlockedVolume.get(a):a.volume;
+     unlockedVolume.set(a,original);a.volume=0;
+     a.play().then(()=>{
+       if(id!=='timerSound'||!gameAudioStarted){a.pause();a.currentTime=0}
+       if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}
+     }).catch(()=>{if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}});
+   }
+ }
+ function beginGameAudio(){
+   // La música de la partida empieza únicamente aquí, con el archivo y volumen
+   // originales, después de que el juego realmente ha empezado.
+   gameAudioStarted=true;
+   for(const id of ['successSound','errorSound','timerSound']){
+     const a=document.getElementById(id);if(!a)continue;
+     if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}
+     a.pause();a.currentTime=0;
+   }
+ }
+ function chooseConfig(){
+   const selected=Math.max(4,Math.min(10,parseInt(node('#numAnswers')?.value)||4));
+   const alias=(node('#playerName')?.value||'').trim().slice(0,10)||'Jugador';
+   save(config.slug+':answers',selected);save('alias',alias);return {selected,alias};
+ }
+ function warning(s){const el=node('.quiz-warning');if(el)el.textContent=s}
+ function setBusy(v){busy=v;document.querySelectorAll('.quiz-mode').forEach(b=>b.disabled=v)}
+ function makeMode(id,icon,title,sub,primary,fn){const b=document.createElement('button');b.type='button';b.id=id;b.className='quiz-mode'+(primary?' primary-mode':'');const i=document.createElement('span');i.className='mode-icon';i.textContent=icon;const t=document.createElement('span');const strong=document.createElement('b');strong.textContent=title;const tiny=document.createElement('small');tiny.textContent=sub;t.append(strong,tiny);const arrow=document.createElement('span');arrow.className='mode-arrow';arrow.textContent='›';b.append(i,t,arrow);b.onclick=fn;node('.quiz-mode-list').append(b);return b}
+ async function mount(c,handlers){
+  config=c;chosen=handlers;document.documentElement.style.setProperty('--accent',c.accent);document.documentElement.style.setProperty('--accent2',c.accent2);
+  const el=document.createElement('main');el.id='overlay';
+  el.innerHTML=`<header class="quiz-top"><a class="quiz-back" href="https://rafgim2.github.io/ARSchoolQuiz/">‹ Todos los juegos</a><span class="quiz-brand">AR School Quiz</span><button class="quiz-music-toggle" id="menuMusicToggle" type="button" aria-pressed="true">♪ Música: Sí</button></header>
+   <section class="quiz-hero"><img alt="" src="${c.cover}"><div class="quiz-hero-copy"><div class="quiz-kicker">${c.kicker}</div><h1>${c.title}</h1><p>${c.description}</p><div class="quiz-hero-badges"><span>⏱ 60 segundos</span><span>4–10 respuestas</span></div></div></section>
+   <section class="quiz-config"><div><div class="quiz-kicker">Tu misión</div><h2>¿Listo para el reto?</h2><p class="desc">Responde con precisión y rapidez. Configura tu partida y elige cómo jugar.</p></div>
+   <div class="quiz-row"><label for="numAnswers">Número de respuestas<span class="minor">Más opciones = mayor dificultad</span></label><select id="numAnswers">${Array.from({length:7},(_,i)=>`<option value="${i+4}">${i+4}</option>`).join('')}</select></div>
+   <div class="quiz-row quiz-alias-row"><label for="playerName">Tu alias<span class="minor">Para la clasificación</span></label><input id="playerName" maxlength="10" autocomplete="off" placeholder="Jugador" aria-describedby="aliasHelp"></div>
+   <p class="desc" id="aliasHelp">Las marcas se guardan en la clasificación mundial con tu alias. No uses tu nombre completo.</p>
+   <p class="quiz-mode-info" id="deviceMessage">Comprobando modos disponibles…</p><div class="quiz-mode-list" aria-label="Modo de juego"></div><p class="quiz-warning" role="status"></p>
+   <section class="quiz-ranking"><div class="quiz-rank-title"><span>🏆 Tres mejores marcas</span><a href="https://rafgim2.github.io/ARSchoolQuizLeaderboards/" target="_blank" rel="noopener">Ver clasificación</a></div><div id="leaderboardPreview" role="status">Cargando clasificación…</div></section></section>
+   <footer class="quiz-footer"><span>Aprende jugando · Tecnología educativa</span><a class="quiz-credit" href="https://www.rafaelgimeno.com/">© Rafael Gimeno</a></footer>`;
+  document.body.append(el);
+  node('#playerName').value=read('alias','');
+  node('#numAnswers').value=String(read(c.slug+':answers',4));if(!node('#numAnswers').value)node('#numAnswers').value='4';
+  const refresh=()=>{if(!node('#leaderboardPreview'))return;handlers.preview(Number(node('#numAnswers').value))};node('#numAnswers').addEventListener('change',refresh);refresh();
+  initMusic();
+  let xr=false;try{xr=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch{}
+  const cam=cameraAvailable()&&!quest();const isQuest=quest();
+  node('#deviceMessage').textContent=isQuest?(xr?'Gafas Meta Quest detectadas. Entra en realidad mixta.':'Este visor no ha habilitado WebXR. Puedes jugar en pantalla.'):(xr?'Realidad aumentada disponible en este dispositivo.':cam?'Tu cámara y los sensores permiten una vista espacial.':'Modo de pantalla disponible para este dispositivo.');
+  let xrBtn;
+  if(xr)xrBtn=makeMode('startXR','◈',isQuest?'Entrar en realidad mixta':'Jugar en realidad aumentada',isQuest?'Usa manos o mandos de Quest.':'Juega con elementos flotantes en tu entorno.',true,()=>startXR(cam));
+  if(cam&&!xr)makeMode('startCamera','▣','Jugar con cámara','Mueve el dispositivo y toca las respuestas.',true,()=>startCamera());
+  // El modo normal es válido también en pantallas móviles y visor.
+  makeMode('startNormal','▶',isQuest?'Jugar en pantalla':'Jugar en pantalla','Sin cámara. Controles táctiles o ratón.',!xr&&!cam,()=>startNormal());
+  // WebXR requiere activación transitoria del usuario. Si ya existe, entra inmediatamente.
+  if(isQuest&&xrBtn&&navigator.userActivation?.isActive)xrBtn.click();
+ }
+ function startNormal(){if(busy)return;setBusy(true);stopMusic();const settings=chooseConfig();mode='normal';node('#overlay')?.remove();chosen.normal(settings);decorateGame();}
+ async function startXR(cam){
+   if(busy)return;setBusy(true);stopMusic();warning('');const settings=chooseConfig();
+   try{
+    // La primera operación asíncrona solicita la sesión dentro del gesto del usuario.
+    const sessionPromise=navigator.xr.requestSession('immersive-ar',{optionalFeatures:['hand-tracking','hit-test','local-floor']});unlockGameAudio();session=await sessionPromise;
+    mode='xr';const s=session;await chosen.spatial(settings,s);s.addEventListener('end',()=>{if(mode==='xr'){mode='ended';location.reload()}},{once:true});
+   }catch(error){console.warn('WebXR no iniciado',error?.name||error);if(session){try{await session.end()}catch{}session=null}mode='menu';warning('No se pudo abrir la realidad aumentada. Puedes volver a intentarlo o jugar en pantalla.');setBusy(false);if(cam&&!node('#startCamera'))makeMode('startCamera','▣','Jugar con cámara','Alternativa con cámara y movimiento.',false,()=>startCamera());resumeMenuMusic()}
+ }
+ async function startCamera(){
+   if(busy)return;setBusy(true);stopMusic();warning('');const settings=chooseConfig();let permissionPromise=Promise.resolve('granted');
+   try{
+    if(typeof window.DeviceOrientationEvent?.requestPermission==='function')permissionPromise=window.DeviceOrientationEvent.requestPermission();
+    unlockGameAudio();const permission=await permissionPromise;if(permission!=='granted')throw new Error('Permiso de movimiento denegado');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    // No cámara/grabación remota. Solo un video local como fondo de la escena.
+    video=document.createElement('video');video.className='quiz-camera-view';video.playsInline=true;video.muted=true;video.autoplay=true;video.srcObject=stream;
+    video.setAttribute('playsinline','');document.body.prepend(video);await video.play();
+    mode='camera';document.body.classList.add('quiz-camera');await chosen.spatial(settings,null);attachCameraControls();
+   }catch(error){console.warn('Cámara no iniciada',error?.name||error);cleanupCamera();mode='menu';warning('No se pudo activar la cámara o el movimiento. Revisa los permisos o juega en pantalla.');setBusy(false);resumeMenuMusic()}
+ }
+ function cleanupCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}if(orientListener)window.removeEventListener('deviceorientation',orientListener);orientListener=null;document.body.classList.remove('quiz-camera')}
+ window.addEventListener('pagehide',()=>{stopMusic();cleanupCamera()});
+ function attachCameraControls(){
+  const controls=document.createElement('div');controls.className='quiz-camera-bar';
+  const exit=document.createElement('button');exit.className='quiz-exit';exit.textContent='‹ Menú';exit.onclick=()=>{cleanupCamera();location.reload()};
+  const center=document.createElement('button');center.className='quiz-exit';center.textContent='⌖ Recentrar';center.onclick=()=>{baseline=angles?{...angles}:null};
+  controls.append(exit,center);const hint=document.createElement('div');hint.className='quiz-camera-hint';hint.textContent='Mueve la cámara para mirar · toca las respuestas';document.body.append(controls,hint);
+ }
+ // Convertir la orientación W3C al eje óptico. No depende del ángulo de giro de pantalla.
+ function attachMotion(T){
+  if(mode!=='camera'||orientListener)return;const q=new T.Quaternion(),optical=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),direction=new T.Vector3(),euler=new T.Euler();
+  orientListener=e=>{if(e.alpha==null||e.beta==null||e.gamma==null)return;const k=Math.PI/180;euler.set(e.beta*k,e.alpha*k,-e.gamma*k,'YXZ');q.setFromEuler(euler).multiply(optical);direction.set(0,0,-1).applyQuaternion(q);const next={yaw:Math.atan2(-direction.x,-direction.z),pitch:Math.asin(Math.max(-1,Math.min(1,direction.y)))};if(!baseline)baseline={...next};angles=next};
+  window.addEventListener('deviceorientation',orientListener,{passive:true});
+ }
+ function orient(camera){if(mode!=='camera'||!baseline||!angles)return;const yaw=Math.atan2(Math.sin(angles.yaw-baseline.yaw),Math.cos(angles.yaw-baseline.yaw));camera.rotation.set(angles.pitch-baseline.pitch,yaw,0,'YXZ')}
+ function rayFromXR(T,event,renderer){try{const p=event.frame.getPose(event.inputSource.targetRaySpace,renderer.xr.getReferenceSpace());if(!p)return null;const t=p.transform;return new T.Raycaster(new T.Vector3(t.position.x,t.position.y,t.position.z),new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(t.orientation.x,t.orientation.y,t.orientation.z,t.orientation.w)))}catch{return null}}
+ function rayFromPointer(T,event,renderer,camera){const r=renderer.domElement.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((event.clientX-r.left)/r.width*2-1,-((event.clientY-r.top)/r.height)*2+1),camera);return ray}
+ function decorateGame(){const game=node('#gameContainer');if(!game)return;const header=document.createElement('header');header.className='quiz-game-top';header.innerHTML='<a class="quiz-exit" href="'+location.pathname+'">‹ Menú</a><span>'+config.title+' · AR School Quiz</span>';game.prepend(header);const a=game.querySelector('#leaderboard');if(a)a.setAttribute('aria-live','polite')}
+ function paintCameraAnswer(T,mesh,value){
+   if(mode!=='camera')return false;
+   // Fixed-size text panels are essential on portrait phones: long city names must
+   // remain a stable, finger-sized target instead of a thin re-scaled label.
+   const canvas=document.createElement('canvas');canvas.width=640;canvas.height=420;const ctx=canvas.getContext('2d');
+   ctx.fillStyle=panelGradient(ctx,canvas);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(10,10,620,400,40);else ctx.rect(10,10,620,400);ctx.fill();panelStroke(ctx);
+   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+   const words=String(value).split(/\s+/);let lines=[String(value)],font=132;
+   const maxWidth=548;ctx.font='bold '+font+'px Arial';
+   if(ctx.measureText(lines[0]).width>maxWidth&&words.length>1){
+     let best=Infinity;
+     for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),m=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(m<best){best=m;lines=[a,b]}}
+   }
+   while(lines.some(line=>ctx.measureText(line).width>maxWidth)&&font>40){font-=4;ctx.font='bold '+font+'px Arial'}
+   lines.forEach((line,i)=>ctx.fillText(line,320,210+(i-(lines.length-1)/2)*font*1.04,maxWidth));
+   const texture=new T.CanvasTexture(canvas);texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;
+   mesh.material.map?.dispose();mesh.material.map=texture;mesh.material.needsUpdate=true;
+   mesh.geometry.dispose();mesh.geometry=new T.PlaneGeometry(.24,.158);mesh.userData.panelWidth=.24;mesh.userData.answer=value;
+   return true;
+ }
+ function currentMode(){return mode}
+ // Colocar todas las respuestas en un campo visual cómodo de cámara móvil, preservando la distribución AR de Quest.
+ function layoutCamera(camera,answers,transforms,hud){
+   if(mode!=='camera')return;const ratio=Math.max(.35,camera.aspect||innerWidth/innerHeight);const wide=ratio>1.05,cols=wide?Math.min(5,answers.length):Math.min(3,answers.length);const rows=Math.ceil(answers.length/cols),width=Math.min(1.25,Math.max(.54,ratio*1.26)),step=width/Math.max(1,cols),stepY=rows===4?.145:.18;
+   const fit=(m,x,y,z,w,h)=>{if(!m)return;const p=m.geometry?.parameters||{},mw=p.width||1,mh=p.height||1;const s=Math.min(w/mw,h/mh);m.scale.set(s,s,s);m.position.set(x,y,z);m.rotation.set(0,0,0)};
+   answers.forEach((m,i)=>{const r=Math.floor(i/cols),number=Math.min(cols,answers.length-r*cols),x=(i%cols-(number-1)/2)*step,y=.04-r*stepY;fit(m,x,y,-1.18,step*.86,stepY*.78);m.userData.baseY=y;if(transforms?.[i]){transforms[i].position.copy(m.position);transforms[i].rotation.copy(m.rotation)}});
+   const isMusic=!!hud.image;fit(hud.question,0,isMusic?.54:.38,-1.16,width*.96,.17);fit(hud.image,0,.29,-1.15,.28,.24);fit(hud.timer,0,isMusic?.72:.62,-1.2,.37,.15);fit(hud.score,0,-.11-rows*stepY,-1.18,.58,.23);
+   fit(hud.rank,0,.1,-1.24,width*.96,1.05);fit(hud.restart,-width*.22,-.57,-1.24,width*.43,.14);fit(hud.exit,width*.22,-.57,-1.24,width*.43,.14);
+ }
+ return {mount,beginGameAudio,paintCameraAnswer,panelGradient,panelStroke,attachMotion,orient,rayFromXR,rayFromPointer,currentMode,layoutCamera};
+})();
+
+
 
       let htmlMode = false;
 
@@ -239,7 +399,7 @@
         ctx.lineTo(x, y + radius);
         ctx.quadraticCurveTo(x, y, x + radius, y);
         ctx.closePath();
-        ctx.fill();
+        ctx.fill(); QuizUI.panelStroke(ctx);
       }
 
       function updateQuestionPanel() {
@@ -258,7 +418,7 @@
         canvas.height = canvasHeight;
         const ctx = canvas.getContext('2d');
         ctx.font = 'Bold ' + fontSize + 'px Arial';
-        ctx.fillStyle = "#007BFF";
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
         drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = 'center';
@@ -342,7 +502,7 @@
         canvas.height = canvasHeight;
         const ctx = canvas.getContext('2d');
         ctx.font = 'Bold ' + fontSize + 'px Arial';
-        ctx.fillStyle = "#007BFF";
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
         drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = 'center';
@@ -385,7 +545,7 @@
             canvas.height = 256 * resolutionFactor;
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#007BFF";
+            ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
             drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
             ctx.fillStyle = "#FFFFFF";
             ctx.font = 'Bold ' + (75 * resolutionFactor) + 'px Arial';
@@ -509,13 +669,13 @@
         currentQuestionStartTime = performance.now();
       }
 
-      function init() {
+      async function init(xrSession) {
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.01, 20);
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.xr.enabled = true;
+        renderer.xr.enabled = !!xrSession;
         document.body.appendChild(renderer.domElement);
 
         const light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
@@ -524,111 +684,74 @@
 
         window.addEventListener('resize', onWindowResize, false);
 
-        const overlay = document.createElement('div');
-        overlay.id = 'overlay';
-        overlay.innerHTML =
-          '<img src="ARMusic2.jpeg" alt="ARMusic" style="margin-bottom:20px; margin-top:0px;">' +
-          '<a href="https://www.youtube.com/@rafgim" target="_blank">© By Rafael Gimeno</a>' +
-          '<div class="respuestas-container">' +
-            '<label for="numAnswers">Respuestas:</label>' +
-            '<select id="numAnswers">' +
-              '<option value="4">4</option>' +
-              '<option value="5">5</option>' +
-              '<option value="6">6</option>' +
-              '<option value="7">7</option>' +
-              '<option value="8">8</option>' +
-              '<option value="9">9</option>' +
-              '<option value="10">10</option>' +
-            '</select>' +
-          '</div>' +
-          '<div id="leaderboardPreview"></div>' +
-          '<input type="text" id="playerName" placeholder="Ingresa tu nombre" style="padding:10px; font-size:16px; margin-bottom:20px;" maxlength="10">';
-
-        const arButton = ARButton.createButton(renderer, {
-          requiredFeatures: /Mobi|Android/i.test(navigator.userAgent)
-            ? ['hit-test']
-            : ['hit-test', 'hand-tracking']
-        });
-        if (arButton.parentNode) { arButton.parentNode.removeChild(arButton); }
-       // Esperar un poco para que Three.js inyecte sus estilos
-setTimeout(() => {
-  // Elimina anchos y transform heredados
-  arButton.style.removeProperty("width");
-  arButton.style.removeProperty("left");
-  arButton.style.removeProperty("transform");
-
-  // Posicionar absolutamente a 615px de la parte superior
-  arButton.style.position = 'absolute';
-  arButton.style.top = '615px';
-
-  // Centrar horizontalmente
-  arButton.style.left = '50%';
-  // El -50% se refiere a la mitad de su propio ancho
-  arButton.style.transform = 'translateX(-50%)';
-
-  // Dejar que el ancho se ajuste al texto; 
-  // si lo prefieres fijo, pon arButton.style.width = "200px";
-  arButton.style.width = 'auto';
-  arButton.style.minWidth = '200px';
-
-  // Inline-block para ajustarse al contenido
-  arButton.style.display = 'inline-block';
-  arButton.style.whiteSpace = 'nowrap';
-
-  // Opcional: alto fijo, color, etc.
-  arButton.style.height = '50px';
-  arButton.style.fontSize = '16px';
-  arButton.style.backgroundColor = 'green';
-  arButton.style.color = 'white';
-
-  // Cambiar el texto final
-  arButton.textContent = "INICIAR VERSIÓN AR";
-}, 100);
-
-// Finalmente, agregarlo al overlay
-overlay.appendChild(arButton);
-
-        const htmlButton = document.createElement('button');
-        htmlButton.innerText = "Iniciar versión HTML";
-        htmlButton.style.fontSize = "16px";
-        htmlButton.style.padding = "10px 20px";
-        htmlButton.style.marginTop = "0px";
-        htmlButton.onclick = () => {
-          selectedNumAnswers = parseInt(document.getElementById('numAnswers').value) || 4;
-          playerName = document.getElementById('playerName').value || "Jugador";
-          overlay.remove();
-          if (renderer.xr && renderer.xr.getSession()) {
-            renderer.xr.getSession().end().catch(e => console.error(e));
-          }
-          if (renderer && renderer.domElement && renderer.domElement.parentNode) {
-            renderer.domElement.parentNode.removeChild(renderer.domElement);
-          }
-          initHTML();
-        };
-        overlay.appendChild(htmlButton);
-
-        document.body.appendChild(overlay);
-
-        const selectAnswers = document.getElementById('numAnswers');
-        selectAnswers.addEventListener('change', () => {
-          const num = parseInt(selectAnswers.value) || 4;
-          updateLeaderboardPreview(num);
-        });
-        updateLeaderboardPreview(4);
-
-        renderer.xr.addEventListener('sessionstart', () => {
-          camera.getWorldPosition(initialCameraPos);
-          camera.getWorldDirection(initialCameraDir);
-          initialCameraDir.normalize();
-          selectedNumAnswers = parseInt(document.getElementById('numAnswers').value) || 4;
-          playerName = document.getElementById('playerName').value || "Jugador";
-          createAnswerObjects(selectedNumAnswers, true);
-          overlay.remove();
-          generateQuestion();
-          createScoreDisplay();
-          gameReady = true;
-        });
+        return beginQuizSpatial(xrSession);
       }
+
+  function chooseARMesh(mesh) {
+    if(!gameReady || hasCollided || !mesh || !mesh.visible) return;
+    if(gameOver){
+      if(mesh!==restartButtonMesh && mesh!==exitButtonMesh)return;
+      hasCollided=true;
+      document.getElementById('successSound').cloneNode().play().catch(()=>{});
+      createSparksEffect(mesh.position);
+      mesh.visible=false;
+      setTimeout(()=>{if(mesh===restartButtonMesh)restartGame();else location.reload();hasCollided=false;},1000);
+      return;
+    }
+    if(!answers.includes(mesh))return;
+    hasCollided=true;
+    if(mesh.userData.answer===correctAnswer){
+      correctResponseTimes.push(performance.now()-currentQuestionStartTime);
+      correctCount++;
+      document.getElementById('successSound').cloneNode().play().catch(()=>{});
+      createSparksEffect(mesh.position);
+      if(questionMesh)questionMesh.visible=false;
+      if(questionImageMesh)questionImageMesh.visible=false;
+      answers.forEach(a=>a.visible=false);
+      setTimeout(()=>{
+        if(!gameOver){generateQuestion();if(questionMesh)questionMesh.visible=true;
+        if(questionImageMesh)questionImageMesh.visible=true;
+        answers.forEach(a=>a.visible=true);}
+        hasCollided=false;
+      },1000);
+    }else{
+      wrongCount++;
+      document.getElementById('errorSound').cloneNode().play().catch(()=>{});
+      mesh.material.color.set(0xff5555);
+      setTimeout(()=>{mesh.material.color.set(0xffffff);hasCollided=false;},500);
+    }
+  }
+  function applyQuizRay(ray){
+    if(!ray||!gameReady||hasCollided)return;
+    const available=(gameOver?[restartButtonMesh,exitButtonMesh]:answers).filter(m=>m&&m.visible);
+    scene.updateMatrixWorld(true);
+    const hit=ray.intersectObjects(available,false)[0];
+    if(hit)chooseARMesh(hit.object);
+  }
+  async function beginQuizSpatial(xrSession){
+    const overlay=document.getElementById('overlay');
+    renderer.domElement.className='quiz-ar-canvas';
+    renderer.xr.setReferenceSpaceType('local');
+    try{
+      if(xrSession){
+        renderer.xr.enabled=true;
+        await renderer.xr.setSession(xrSession);
+        xrSession.addEventListener('select',e=>applyQuizRay(QuizUI.rayFromXR(THREE,e,renderer)));
+      }else{
+        renderer.xr.enabled=false;
+        QuizUI.attachMotion(THREE);
+        renderer.domElement.addEventListener('pointerdown',e=>applyQuizRay(QuizUI.rayFromPointer(THREE,e,renderer,camera)));
+      }
+      createAnswerObjects(selectedNumAnswers,true);
+      generateQuestion();
+      createScoreDisplay();
+      gameReady=true;
+      overlay?.remove();
+      animate();
+    }catch(error){
+      renderer.setAnimationLoop(null);renderer.domElement.remove();renderer.dispose();throw error;
+    }
+  }
 
       function onWindowResize() {
         camera.aspect = window.innerWidth/window.innerHeight;
@@ -675,8 +798,9 @@ overlay.appendChild(arButton);
         const elapsed = (performance.now() - gameStartTime) / 1000;
         const remaining = Math.max(0, gameDuration - elapsed);
         const seconds = Math.floor(remaining);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = (remaining <= 10) ? "red" : "#FFFFFF";
+        if(canvas._lastSecond===seconds)return remaining; canvas._lastSecond=seconds;
+          ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle=QuizUI.panelGradient(ctx,canvas); drawRoundedRect(ctx,8,8,canvas.width-16,canvas.height-16,40);
+        ctx.fillStyle = (remaining <= 10) ? "#ff9caa" : "#FFFFFF";
         ctx.font = 'Bold ' + (64 * resolutionFactor) + 'px Arial';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -694,12 +818,13 @@ overlay.appendChild(arButton);
       function updateScoreDisplay() {
         if (!scoreMesh) return;
         const { canvas, ctx, texture } = scoreMesh.userData;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const mark=correctCount+":"+wrongCount;if(canvas._lastMark===mark)return;canvas._lastMark=mark;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);ctx.fillStyle=QuizUI.panelGradient(ctx,canvas);drawRoundedRect(ctx,8,8,canvas.width-16,canvas.height-16,40);
         ctx.fillStyle = "#FFFFFF";
         ctx.font = 'Bold ' + (24 * resolutionFactor) + 'px Arial';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`Aciertos: ${correctCount} | Fallos: ${wrongCount}`, canvas.width/2, canvas.height/2);
+        ctx.fillText(`Aciertos: ${correctCount} | Fallos: ${wrongCount}`, canvas.width/2, canvas.height/2, canvas.width*.88);
         texture.needsUpdate = true;
       }
 
@@ -708,17 +833,18 @@ overlay.appendChild(arButton);
       }
 
       function render(timestamp, xrFrame) {
-        renderer.render(scene, camera);
+        if(QuizUI.currentMode()==='camera'){QuizUI.orient(camera);QuizUI.layoutCamera(camera,answers,originalAnswerTransforms,{question:questionMesh,image:questionImageMesh,timer:countdownMesh,score:scoreMesh,rank:leaderboardMesh,restart:restartButtonMesh,exit:exitButtonMesh});}
+          renderer.render(scene, camera);
         answers.forEach((mesh, index) => {
           if (originalAnswerTransforms && originalAnswerTransforms[index]) {
             const baseY = originalAnswerTransforms[index].position.y;
-            mesh.position.y = baseY + 0.02 * Math.sin(timestamp * 0.005 + index);
+            mesh.position.y = baseY + (QuizUI.currentMode()==="camera"?0:0.02) * Math.sin(timestamp * 0.005 + index);
           }
         });
 
         if (gameReady && !countdownStarted) {
           startCountdown();
-          const timerSound = document.getElementById('timerSound');
+          QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
           timerSound.loop = false;
           timerSound.play().catch(e => console.error(e));
           countdownStarted = true;
@@ -775,7 +901,7 @@ overlay.appendChild(arButton);
             }
           }
         }
-        if (interactionPoints.length === 0) {
+        if (session && interactionPoints.length === 0) {
           let cameraPos = new THREE.Vector3();
           camera.getWorldPosition(cameraPos);
           interactionPoints.push(cameraPos);
@@ -907,7 +1033,7 @@ overlay.appendChild(arButton);
         canvas.width  = 256 * resolutionFactor;
         canvas.height = 128 * resolutionFactor;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = "#007BFF";
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
         drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
         ctx.fillStyle = "#FFFFFF";
         ctx.font = 'Bold ' + (48 * resolutionFactor) + 'px Arial';
@@ -1028,88 +1154,6 @@ overlay.appendChild(arButton);
         });
       }, { once: true });
 
-      // NUEVO: al final del juego, si colisionamos con exitButtonMesh => recarga
-      window.addEventListener('touchstart', function(event) {
-        if (!/Mobi|Android/i.test(navigator.userAgent)) return;
-        const touch = event.touches[0];
-        const x = (touch.clientX / window.innerWidth) * 2 - 1;
-        const y = - (touch.clientY / window.innerHeight) * 2 + 1;
-        const mouseVector = new THREE.Vector2(x, y);
-        const raycaster = new THREE.Raycaster();
-        raycaster.setFromCamera(mouseVector, camera);
-
-        let objectsToIntersect = [];
-        if (!gameOver) {
-          objectsToIntersect = answers;
-        } else {
-          if (restartButtonMesh) objectsToIntersect.push(restartButtonMesh);
-          // NUEVO: añadir exitButtonMesh
-          if (exitButtonMesh) objectsToIntersect.push(exitButtonMesh);
-        }
-        const intersects = raycaster.intersectObjects(objectsToIntersect);
-        if (intersects.length > 0 && !hasCollided) {
-          const objHit = intersects[0].object;
-          hasCollided = true;
-          if (!gameOver) {
-            if (objHit.userData.answer === correctAnswer) {
-              const responseTime = performance.now() - currentQuestionStartTime;
-              correctResponseTimes.push(responseTime);
-              correctCount++;
-              const successSound = document.getElementById('successSound');
-              const successClone = successSound.cloneNode();
-              successClone.play().catch(e => console.error(e));
-              createSparksEffect(objHit.position);
-              if (questionMesh) questionMesh.visible = false;
-              if (questionImageMesh) questionImageMesh.visible = false;
-              answers.forEach(a => a.visible = false);
-              setTimeout(() => {
-                if (!gameOver) {
-                  generateQuestion();
-                  if (questionMesh) questionMesh.visible = true;
-                  if (questionImageMesh) questionImageMesh.visible = true;
-                  answers.forEach(a => a.visible = true);
-                }
-                hasCollided = false;
-              }, 1000);
-            } else {
-              wrongCount++;
-              const errorSound = document.getElementById('errorSound');
-              const errorClone = errorSound.cloneNode();
-              errorClone.play().catch(e => console.error(e));
-              answers.forEach(a => a.material.color.set(0xff0000));
-              setTimeout(() => {
-                answers.forEach(a => a.material.color.set(0xffffff));
-                hasCollided = false;
-              }, 500);
-            }
-          } else {
-            if (objHit === restartButtonMesh) {
-              const successSound = document.getElementById('successSound');
-              const successClone = successSound.cloneNode();
-              successClone.play().catch(e => console.error(e));
-              createSparksEffect(objHit.position);
-              objHit.visible = false;
-              setTimeout(() => {
-                restartGame();
-                hasCollided = false;
-              }, 1000);
-            }
-            // NUEVO: Al pulsar Salir => recarga la página
-            else if (objHit === exitButtonMesh) {
-              const successSound = document.getElementById('successSound');
-              const successClone = successSound.cloneNode();
-              successClone.play().catch(e => console.error(e));
-              createSparksEffect(objHit.position);
-              objHit.visible = false;
-              setTimeout(() => {
-                location.reload();
-                hasCollided = false;
-              }, 2000);
-            }
-          }
-        }
-      }, false);
-
       function restartGame() {
         if (questionMesh) { scene.remove(questionMesh); questionMesh = null; }
         if (questionImageMesh) { scene.remove(questionImageMesh); questionImageMesh = null; }
@@ -1131,7 +1175,7 @@ overlay.appendChild(arButton);
         countdownStarted = false;
         gameReady = true;
         createScoreDisplay();
-        const timerSound = document.getElementById('timerSound');
+        QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
         timerSound.currentTime = 0;
         timerSound.loop = false;
         timerSound.play().catch(e => console.error(e));
@@ -1201,7 +1245,7 @@ overlay.appendChild(arButton);
         correctResponseTimes = [];
         gameStartTime = performance.now();
         startHTMLCountdown();
-        const timerSound = document.getElementById('timerSound');
+        QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
         timerSound.loop = false;
         timerSound.play().catch(e => {});
         nextHTMLQuestion();
@@ -1225,7 +1269,7 @@ overlay.appendChild(arButton);
       }
 
       function createHTMLAnswerButtons() {
-        const answersDiv = document.getElementById('answers');
+        const answersDiv = document.getElementById('answers'); answersDiv.dataset.count=String(selectedNumAnswers);
         answersDiv.innerHTML = '';
         const numAnswers = selectedNumAnswers;
         const wrongAnswers = new Set();
@@ -1247,7 +1291,8 @@ overlay.appendChild(arButton);
       }
 
       function handleHTMLAnswer(selected, btn) {
-        if (gameOver) return;
+        if (gameOver || !btn.isConnected || btn.disabled) return;
+        document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
         if (selected === correctAnswer) {
           btn.style.backgroundColor = "lightgreen";
           const responseTime = performance.now() - currentQuestionStartTime;
@@ -1259,7 +1304,7 @@ overlay.appendChild(arButton);
           clone.play().catch(e => console.error(e));
           setTimeout(() => {
             btn.style.backgroundColor = "";
-            nextHTMLQuestion();
+            if(!gameOver)nextHTMLQuestion();
           }, 1000);
         } else {
           btn.style.backgroundColor = "red";
@@ -1270,6 +1315,7 @@ overlay.appendChild(arButton);
           errClone.play().catch(e => console.error(e));
           setTimeout(() => {
             btn.style.backgroundColor = "";
+          if(!gameOver)document.querySelectorAll("#answers button").forEach(b=>b.disabled=false);
           }, 500);
         }
       }
@@ -1414,54 +1460,8 @@ overlay.appendChild(arButton);
       }
 
       /***** 4) INICIALIZACIÓN: detectar AR y elegir modo *****/
-      window.addEventListener('DOMContentLoaded', async () => {
-        let arSupported = false;
-        if (navigator.xr) {
-          try {
-            arSupported = await navigator.xr.isSessionSupported('immersive-ar');
-          } catch(e) {
-            arSupported = false;
-          }
-        }
-        if (arSupported) {
-          init();
-          animate();
-        } else {
-          const overlay = document.createElement('div');
-          overlay.id = 'overlay';
-          overlay.innerHTML =
-            '<img src="ARMusic2.jpeg" alt="ARMusic" style="margin-bottom:20px; margin-top:0px;">' +
-            '<a href="https://www.youtube.com/@rafgim" target="_blank">© By Rafael Gimeno</a>' +
-            '<div class="respuestas-container">' +
-              '<label for="numAnswers">Respuestas:</label>' +
-              '<select id="numAnswers">' +
-                '<option value="4">4</option>' +
-                '<option value="5">5</option>' +
-                '<option value="6">6</option>' +
-                '<option value="7">7</option>' +
-                '<option value="8">8</option>' +
-                '<option value="9">9</option>' +
-                '<option value="10">10</option>' +
-              '</select>' +
-            '</div>' +
-            '<div id="leaderboardPreview"></div>' +
-            '<input type="text" id="playerName" placeholder="Ingresa tu nombre" style="padding:10px; font-size:16px; margin-bottom:20px;" maxlength="10">';
-          const startBtn = document.createElement('button');
-          startBtn.innerText = "AR no compatible, Iniciar Juego HTML";
-          startBtn.style.fontSize = '16px';
-          startBtn.style.padding = '10px 20px';
-          startBtn.style.marginTop = '20px';
-          startBtn.onclick = () => {
-            selectedNumAnswers = parseInt(document.getElementById('numAnswers').value) || 4;
-            playerName = document.getElementById('playerName').value || "Jugador";
-            overlay.remove();
-            initHTML();
-          };
-          overlay.appendChild(startBtn);
-          document.body.appendChild(overlay);
-          updateLeaderboardPreview(4);
-        }
-      });
-    </script>
+      function mountQuiz(){ QuizUI.mount({"slug": "music", "title": "AR Música", "kicker": "Música · Lectura de notas", "description": "Lee las notas del pentagrama, reconoce su nombre y convierte el espacio que te rodea en un aula musical.", "accent": "#e5b0ff", "accent2": "#a78bfa", "panel1": "#543d85", "panel2": "#242046", "cover": "https://rafgim2.github.io/ARSchoolQuiz/art/music.webp"},{preview:updateLeaderboardPreview, normal:settings=>{selectedNumAnswers=settings.selected;playerName=settings.alias;initHTML()}, spatial:(settings,xrSession)=>{selectedNumAnswers=settings.selected;playerName=settings.alias;return init(xrSession)}}).catch(console.error); }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuiz,{once:true});else mountQuiz();
+</script>
   </body>
 </html>
