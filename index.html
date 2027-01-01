@@ -113,6 +113,36 @@ body{background:radial-gradient(ellipse at 12% 9%,#245340 0%,transparent 48%),ra
 .quiz-camera-view{background:#0b2117}
 body.quiz-camera{background:#000}
 @media(max-width:500px){.quiz-camera-bar{gap:4px;left:5px;right:5px}.quiz-camera-bar button{padding:7px 8px!important;font-size:12px!important;white-space:nowrap;min-width:0}}
+/* Results occupy their own screen; only the full leaderboard scrolls. */
+#gameContainer.quiz-results{height:100dvh!important;min-height:0!important;overflow:hidden!important;justify-content:flex-start!important;gap:8px!important;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
+#gameContainer.quiz-results .quiz-game-top{position:static;width:min(100%,760px);flex:none;min-height:32px}
+#gameContainer.quiz-results #question,#gameContainer.quiz-results #questionImage,#gameContainer.quiz-results #answers,#gameContainer.quiz-results #countdown,#gameContainer.quiz-results #score{display:none!important}
+#gameContainer.quiz-results #leaderboard{display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none!important;height:auto!important;width:min(100%,760px)!important;overflow:hidden!important;gap:6px;padding:clamp(8px,2vw,16px)!important;text-align:left;background:#102b20!important;border:1px solid #78dba65c!important;margin:0!important}
+#gameContainer.quiz-results>button{flex:none;min-height:38px!important;padding:8px 26px!important;border-radius:12px!important;font-size:clamp(14px,2vw,17px)!important}
+.qr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
+.qr-copy{min-width:0}.qr-copy h2{color:#f2fff8;font-size:clamp(17px,4vw,27px);line-height:1.04;margin:0 0 5px}
+.qr-position{font-size:clamp(11px,2.4vw,15px);color:#abf9c4;margin:0;line-height:1.2;font-weight:800}
+.qr-points{background:#1d603e;color:#eefff0;border:1px solid #86e8a9;border-radius:10px;font-size:clamp(14px,3vw,23px);font-weight:850;font-variant-numeric:tabular-nums;padding:7px 10px;white-space:nowrap;flex:none}
+.qr-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#bcd8ca;font-size:12px;flex:none}
+.qr-mine{background:#224e38;color:#e5fff0;font:750 13px/1.1 system-ui;border:1px solid #91dfaf80;border-radius:9px;padding:6px 11px;cursor:pointer;min-height:32px}
+.qr-mine:disabled{opacity:.45;cursor:default}
+.qr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:8px;scrollbar-color:#75c99a #122c21;scrollbar-width:thin}
+#gameContainer .qr-scroll table{table-layout:fixed;width:100%!important;border-collapse:separate!important;border-spacing:0;font-variant-numeric:tabular-nums}
+#gameContainer .qr-scroll col.qr-pos{width:17%}#gameContainer .qr-scroll col.qr-score{width:25%}
+#gameContainer .qr-scroll th{position:sticky;top:0;z-index:2;background:#214d38!important;color:#d4ede0!important;font-size:clamp(10px,2.2vw,13px)!important;letter-spacing:0;text-transform:none;white-space:nowrap}
+#gameContainer .qr-scroll th,#gameContainer .qr-scroll td{padding:9px 8px!important;border:0!important;border-bottom:1px solid #ffffff14!important;line-height:1.2;text-align:left!important}
+#gameContainer .qr-scroll td{font-size:clamp(13px,3vw,18px);color:#f1fff6;font-weight:650}
+#gameContainer .qr-scroll td:first-child{color:#bedccd;white-space:nowrap}
+#gameContainer .qr-scroll td:last-child,#gameContainer .qr-scroll th:last-child{text-align:right!important;color:#f4fff7!important;white-space:nowrap;font-weight:800}
+#gameContainer .qr-scroll td.qr-player{overflow-wrap:anywhere;word-break:normal;white-space:normal}
+#gameContainer .qr-scroll tr:nth-child(even):not(.qr-own){background:#ffffff07}
+#gameContainer .qr-scroll tr.qr-own td{background:#206f44!important;color:#effff4!important;font-weight:850;border-top:1px solid #9cffa9!important;border-bottom:1px solid #9cffa9!important}
+#gameContainer .qr-scroll tr.qr-own td:first-child{border-left:4px solid #9cffa9!important}
+#gameContainer .qr-scroll tr.qr-own td:last-child{border-right:1px solid #9cffa9!important}
+@media(max-height:400px) and (orientation:landscape){#gameContainer.quiz-results{gap:4px!important;padding:3px 8px!important}#gameContainer.quiz-results .quiz-game-top{min-height:26px}.quiz-results .quiz-exit{padding:5px 10px!important}.quiz-results .qr-copy h2{font-size:17px;margin-bottom:2px}.quiz-results .qr-position{font-size:11px}.quiz-results .qr-points{font-size:15px;padding:4px 8px}.quiz-results .qr-tools{font-size:10px}.quiz-results .qr-mine{min-height:24px;padding:3px 8px;font-size:11px}#gameContainer.quiz-results #leaderboard{padding:6px 10px!important;gap:4px}#gameContainer.quiz-results>button{min-height:30px!important;padding:4px 24px!important;font-size:13px!important}#gameContainer .qr-scroll th,#gameContainer .qr-scroll td{padding:5px 8px!important;font-size:13px}}
+
+#gameContainer.quiz-results>button{background:#75dca1!important;color:#10271c!important;border-color:#95edb9!important;box-shadow:0 4px 12px #61d39b35!important}
+
 </style>
   </head>
   <body>
@@ -377,13 +407,148 @@ const QuizUI=(()=>{
    const fit=(m,x,y,z,w,h)=>{if(!m)return;const p=m.geometry?.parameters||{},mw=p.width||1,mh=p.height||1;const f=QuizAR.distance(),s=Math.min(w/mw,h/mh)*f;m.scale.set(s,s,s);m.position.set(x*f,y*f,z*f);m.rotation.set(0,0,0)};
    answers.forEach((m,i)=>{const r=Math.floor(i/cols),number=Math.min(cols,answers.length-r*cols),x=(i%cols-(number-1)/2)*step,y=.04-r*stepY+.009*Math.sin(t*.0016+i*.7);fit(m,x,y,-1.18,step*.86,stepY*.78);const fade=QuizAR.getFades().get(m);if(fade)m.scale.multiplyScalar(fade.scale);m.userData.baseY=y;if(transforms?.[i]){transforms[i].position.copy(m.position);transforms[i].rotation.copy(m.rotation)}});
    const isMusic=!!hud.image;fit(hud.question,0,isMusic?.54:.38,-1.16,width*.96,.17);fit(hud.image,0,.29,-1.15,.28,.24);fit(hud.timer,0,isMusic?.72:.62,-1.2,.37,.15);fit(hud.score,0,-.16-(rows-1)*stepY,-1.18,.58,.18);
-   fit(hud.rank,0,.1,-1.24,width*.96,1.05);fit(hud.restart,-width*.22,-.57,-1.24,width*.43,.14);fit(hud.exit,width*.22,-.57,-1.24,width*.43,.14);
+   fit(hud.rank,0,.10,-1.24,width*.99,1.00);fit(hud.restart,hud.exit?-width*.22:0,-.57,-1.24,hud.exit?width*.43:width*.56,.14);fit(hud.exit,width*.22,-.57,-1.24,width*.43,.14);
  }
  return {mount,beginGameAudio,getConfig:()=>config,isQuest:quest,paintCameraAnswer,panelGradient,panelStroke,attachMotion,orient,rayFromXR,rayFromPointer,currentMode,layoutCamera};
 })();
 
 // Fictional lights and interaction cues for the educational mixed-reality scene.
 // No separate game state or score collection is used here.
+// Shared ranking presentation. Retains the complete ordered dataset in every mode.
+const QuizRank=(()=>{
+ const local=location.pathname.endsWith('/school.html'),title=local?'Clasificación local':'Clasificación mundial';
+ let active=null,axisDir=0,axisNext=0;
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const scoreText=n=>Number.isFinite(Number(n))?Number(n).toFixed(3):'—';
+ async function saveAndRead(board,name,score){
+   let saved=false,ownId=null,readError=false,rows=[];
+   try{
+     const existing=await getDocs(query(collection(db,board),where('name','==',name),limit(1)));
+     if(!existing.empty){ownId=existing.docs[0].id;await updateDoc(doc(db,board,ownId),{score,timestamp:serverTimestamp()});}
+     else{const created=await addDoc(collection(db,board),{name,score,timestamp:serverTimestamp()});ownId=created?.id??null;}
+     saved=true;
+   }catch(err){console.warn('No se pudo guardar la marca',err);}
+   try{
+     const snap=await getDocs(query(collection(db,board),orderBy('score','desc')));
+     snap.forEach(d=>{const data=d.data();rows.push({name:String(data.name??'Jugador'),score:data.score,id:d.id});});
+   }catch(err){readError=true;console.warn('No se pudo consultar la clasificación',err);}
+   const exact=(r)=>r.name===name&&Number(r.score)===score;
+   let own=ownId!=null?rows.findIndex(r=>r.id===ownId&&exact(r)):-1;
+   if(own<0)own=rows.findIndex(exact);
+   return {rows,own,score,saved,readError};
+ }
+ function message(o){return o.readError?'Clasificación no disponible':!o.saved?'Marca no guardada':o.own<0?'Marca guardada · puesto pendiente':('Tu puesto: #'+(o.own+1)+' de '+o.rows.length);}
+ function showAR(mesh,o){if(!mesh)return;active={mesh,...o,start:0,count:7,portrait:null};mesh.name='Quiz ranking panel';mesh.userData.quizRank=active;
+   axisDir=0;axisNext=0;layout(mesh,!QuizUI.isQuest()&&innerHeight>innerWidth);
+   const hint=document.querySelector('.quiz-camera-hint');if(hint)hint.textContent='Desliza la tabla o toca sus flechas · Mi puesto';
+ }
+ function reset(){if(active){const m=active.mesh;m.userData.quizRank=null;m.material?.map?.dispose();m.material?.dispose();m.geometry?.dispose();active=null;}axisDir=0;axisNext=0;
+   const hint=document.querySelector('.quiz-camera-hint');if(hint)hint.textContent='Mueve la cámara para mirar · toca las respuestas';
+ }
+ function centered(s){return clamp(s.own<0?0:s.own-Math.floor(s.count/2),0,Math.max(0,s.rows.length-s.count))}
+ function layout(mesh,portrait){const s=mesh?.userData?.quizRank;if(!s||s.portrait===portrait)return;
+   const was=s.portrait!==null;s.portrait=portrait;const {canvas,texture}=mesh.userData;
+   canvas.width=portrait?1000:1440;canvas.height=portrait?1220:1050;
+   mesh.geometry.dispose();mesh.geometry=new THREE.PlaneGeometry(1.40,1.40*canvas.height/canvas.width);
+   if(!was||s.centeredOnce!==false)s.start=centered(s);
+   s.start=clamp(s.start,0,Math.max(0,s.rows.length-s.count));draw(s);
+ }
+ function textFit(ctx,value,x,y,width,size,weight='600',align='left',min=25){
+   let val=String(value??''),font=size;ctx.textAlign=align;ctx.textBaseline='middle';
+   ctx.font=weight+' '+font+'px Arial,sans-serif';
+   while(font>min&&ctx.measureText(val).width>width){font-=1;ctx.font=weight+' '+font+'px Arial,sans-serif';}
+   if(ctx.measureText(val).width>width){const chars=Array.from(val);while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();val=chars.join('')+'…';}
+   ctx.fillText(val,x,y);
+ }
+ function draw(s){
+   const {canvas,ctx,texture}=s.mesh.userData,W=canvas.width,H=canvas.height;
+   const p=s.portrait,pad=Math.round(W*.043),R=W-pad,headY=p?48:46,summaryY=p?117:115;
+   const tableTop=p?220:207,footer=H-(p?170:150),rowH=(footer-tableTop)/s.count;
+   const xRank=pad+20,xName=Math.round(W*.205),xScore=Math.round(W*.91),nameW=xScore-xName-Math.round(W*.23),scoreW=Math.round(W*.23)-12;
+   ctx.clearRect(0,0,W,H);const background=ctx.createLinearGradient(0,0,W,H);background.addColorStop(0,'#1b4834');background.addColorStop(1,'#0b2118');ctx.fillStyle=background;ctx.fillRect(0,0,W,H);
+   ctx.strokeStyle='#7edcb0';ctx.lineWidth=5;ctx.strokeRect(4,4,W-8,H-8);
+   ctx.fillStyle='#f0fff7';textFit(ctx,title,W/2,headY,W-pad*2,p?58:62,'800','center');
+   ctx.fillStyle='#102e23';ctx.fillRect(pad,summaryY-33,W-2*pad,66);
+   ctx.fillStyle=s.own>=0&&s.saved?'#a1ffd0':'#e6f4eb';
+   textFit(ctx,message(s),W*.36,summaryY,W*.57,p?43:48,'800','center');
+   ctx.fillStyle='#a1ffd0';textFit(ctx,scoreText(s.score)+' pts',R-14,summaryY,W*.26,p?41:46,'800','right');
+   ctx.fillStyle='#bad6c7';const headerY=tableTop-31;
+   textFit(ctx,'PUESTO',xRank,headerY,xName-xRank-18,p?28:31,'700');
+   textFit(ctx,'JUGADOR',xName,headerY,nameW,p?32:34,'700');
+   textFit(ctx,'PUNTOS',xScore,headerY,scoreW,p?32:34,'700','right');
+   ctx.strokeStyle='#77b79770';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,tableTop-4);ctx.lineTo(R,tableTop-4);ctx.stroke();
+   for(let i=0;i<s.count;i++){
+     const idx=s.start+i,row=s.rows[idx],top=tableTop+i*rowH,y=top+rowH/2;
+     if(!row)continue;
+     const own=idx===s.own;
+     if(own){ctx.fillStyle='#206d45';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);ctx.strokeStyle='#8effb8';ctx.lineWidth=3;ctx.strokeRect(pad+1.5,top+4.5,W-pad*2-18,rowH-9);ctx.fillStyle='#9bffc2';ctx.fillRect(pad+3,top+5,7,rowH-10);}
+     else if(i%2===0){ctx.fillStyle='#ffffff09';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);}
+     ctx.fillStyle=own?'#ecfff0':'#c3d9cd';textFit(ctx,'#'+(idx+1),xRank,y,xName-xRank-14,p?40:43,'750');
+     ctx.fillStyle='#f4fff8';textFit(ctx,row.name,xName,y,nameW,p?45:50,own?'800':'650','left',p?26:27);
+     ctx.fillStyle=own?'#c3ffcf':'#f1fff7';textFit(ctx,scoreText(row.score),xScore,y,scoreW,p?43:46,'800','right');
+   }
+   if(!s.rows.length){ctx.fillStyle='#e7f2eb';textFit(ctx,s.readError?'No se pudo cargar la lista.':'Todavía no hay puntuaciones.',W/2,(tableTop+footer)/2,W-pad*2,42,'650','center');}
+   const max=Math.max(0,s.rows.length-s.count),trackX=W-pad-10,trackH=footer-tableTop,thumbH=Math.max(24,trackH*Math.min(1,s.count/Math.max(1,s.rows.length)));ctx.fillStyle='#abcdb82b';ctx.fillRect(trackX,tableTop,8,trackH);ctx.fillStyle='#8ceda7';ctx.fillRect(trackX,tableTop+(max?s.start/max*(trackH-thumbH):0),8,thumbH);
+   const btnY=footer+15,btnH=p?70:61,gap=Math.round(W*.012),usable=W-pad*2,btnW=(usable-gap*2)/3;
+   const labels=['▲ Anterior','◎ Mi puesto','▼ Siguiente'];
+   const disabled=[s.start<=0,s.own<0,s.start>=max];
+   s.buttons=labels.map((label,i)=>{const x=pad+i*(btnW+gap);ctx.fillStyle=disabled[i]?'#213f32':i===1?'#236f48':'#1a5038';ctx.fillRect(x,btnY,btnW,btnH);ctx.strokeStyle=disabled[i]?'#718a7b':'#9fe4b5';ctx.lineWidth=2;ctx.strokeRect(x+1,btnY+1,btnW-2,btnH-2);ctx.fillStyle=disabled[i]?'#a8b7ae':'#f9fff9';textFit(ctx,label,x+btnW/2,btnY+btnH/2,btnW-17,p?32:35,'800','center');return{x,y:btnY,w:btnW,h:btnH,disabled:disabled[i]};});
+   ctx.fillStyle='#bad6c7';const range=s.rows.length?(s.start+1)+'–'+Math.min(s.start+s.count,s.rows.length)+' / '+s.rows.length:'0 jugadores';
+   textFit(ctx,range+' · '+(QuizUI.isQuest()?'Stick ↑ ↓ para desplazar':'Desliza o usa las flechas'),W/2,H-(p?34:27),W-pad*2,p?32:31,'600','center');
+   texture.needsUpdate=true;
+ }
+ function navigate(s,delta,absolute){if(!s)return false;const next=clamp(absolute??s.start+delta,0,Math.max(0,s.rows.length-s.count));s.centeredOnce=false;if(next===s.start)return false;s.start=next;draw(s);return true;}
+ function isAR(mesh){return !!(mesh?.userData?.quizRank&&mesh.userData.quizRank===active)}
+ function tap(hit){if(!isAR(hit?.object))return false;const s=active;if(!hit.uv)return true;
+   const W=s.mesh.userData.canvas.width,H=s.mesh.userData.canvas.height,x=hit.uv.x*W,y=(1-hit.uv.y)*H;
+   for(let i=0;i<s.buttons.length;i++){const b=s.buttons[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){if(!b.disabled){if(i===1){navigate(s,0,centered(s));s.centeredOnce=true;}else navigate(s,(i===0?-1:1)*s.count);}return true;}}
+   const trackX=W-Math.round(W*.043)-10,top=s.portrait?220:207,end=H-(s.portrait?170:150);
+   if(x>trackX-25&&y>=top&&y<=end)navigate(s,0,Math.round((y-top)/(end-top)*Math.max(0,s.rows.length-s.count)));
+   return true;
+ }
+ function sticks(sources,t,mesh){
+   if(!isAR(mesh)){axisDir=0;axisNext=0;return;}
+   let best=0;
+   for(const src of sources||[]){const a=src.gamepad?.axes;if(!a||src.hand)continue;const y=a.length>=4?a[3]:a[1];if(Number.isFinite(y)&&Math.abs(y)>Math.abs(best))best=y;}
+   const dir=Math.abs(best)>.36?Math.sign(best):0;
+   if(!dir){axisDir=0;axisNext=0;return;}
+   if(dir!==axisDir){axisDir=dir;axisNext=t+240;navigate(active,dir);}
+   else if(t>=axisNext){axisNext=t+Math.max(75,190-100*Math.abs(best));navigate(active,dir);}
+ }
+ function bindPointer(el,rayFor,callback,nearest){
+   let gesture=null;
+   el.addEventListener('pointerdown',e=>{const ray=rayFor(e),hit=nearest(ray);if(!isAR(hit?.object)){callback(ray);return;}
+     gesture={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch{}e.preventDefault();
+   });
+   el.addEventListener('pointermove',e=>{if(gesture?.id!==e.pointerId||!active)return;const d=gesture.last-e.clientY,dy=gesture.y-e.clientY;
+     if(Math.abs(dy)>12)gesture.moved=true;if(gesture.moved&&Math.abs(d)>=24){const steps=Math.trunc(d/24);navigate(active,steps);gesture.last-=steps*24;}e.preventDefault();
+   });
+   el.addEventListener('pointerup',e=>{if(gesture?.id!==e.pointerId)return;const g=gesture;gesture=null;if(!g.moved)callback(rayFor(e));try{el.releasePointerCapture(e.pointerId)}catch{}});
+   el.addEventListener('pointercancel',()=>{gesture=null});
+   el.addEventListener('wheel',e=>{if(active&&isAR(nearest(rayFor(e))?.object)){navigate(active,Math.sign(e.deltaY)*Math.max(1,Math.min(7,Math.round(Math.abs(e.deltaY)/60))));e.preventDefault();}},{passive:false});
+ }
+ function resetHTML(){const game=document.getElementById('gameContainer');game?.classList.remove('quiz-results');}
+ function showHTML(o){
+   const box=document.getElementById('leaderboard'),game=document.getElementById('gameContainer');if(!box||!game)return;
+   game.classList.add('quiz-results');box.replaceChildren();box.removeAttribute('aria-live');
+   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
+   const top=el('div','qr-top');const copy=el('div','qr-copy');copy.append(el('h2','',title),el('p','qr-position',message(o)));const points=el('div','qr-points',scoreText(o.score)+' pts');top.append(copy,points);box.append(top);
+   const tools=el('div','qr-tools');const count=el('span','',o.rows.length+' jugadores');const mine=el('button','qr-mine','◎ Mi puesto');mine.type='button';mine.disabled=o.own<0;tools.append(count,mine);box.append(tools);
+   const list=el('div','qr-scroll');list.tabIndex=0;list.setAttribute('role','region');list.setAttribute('aria-label','Clasificación completa desplazable');
+   const table=document.createElement('table'),cols=document.createElement('colgroup');['qr-pos','qr-name','qr-score'].forEach(c=>cols.append(el('col',c)));table.append(cols);
+   const head=document.createElement('thead'),hr=document.createElement('tr');['Puesto','Jugador','Puntos'].forEach(x=>hr.append(el('th','',x)));head.append(hr);table.append(head);
+   const body=document.createElement('tbody');const names=[];let ownRow=null;
+   const fragment=document.createDocumentFragment();o.rows.forEach((row,i)=>{const tr=document.createElement('tr');const name=el('td','qr-player',row.name);name.title=row.name;names.push(name);tr.append(el('td','','#'+(i+1)),name,el('td','',scoreText(row.score)));if(i===o.own){tr.className='qr-own';tr.setAttribute('aria-current','true');ownRow=tr;}fragment.append(tr);});body.append(fragment);
+   if(!o.rows.length){const tr=document.createElement('tr'),td=el('td','','Todavía no hay puntuaciones disponibles.');td.colSpan=3;tr.append(td);body.append(tr);}table.append(body);list.append(table);box.append(list);
+   function center(){if(!ownRow)return;const lr=list.getBoundingClientRect(),rr=ownRow.getBoundingClientRect(),hh=head.getBoundingClientRect().height;const target=list.scrollTop+rr.top+rr.height/2-(lr.top+hh+(lr.height-hh)/2);list.scrollTo({top:target,behavior:'instant'});}
+   function recenter(){if(!ownRow)return;list.style.overflowY='hidden';void list.offsetHeight;center();requestAnimationFrame(()=>{list.style.overflowY='';center();requestAnimationFrame(center);});}
+   function fitNames(){const cell=names[0];if(!cell)return;const avail=cell.clientWidth-16;const probe=document.createElement('canvas').getContext('2d');const base=parseFloat(getComputedStyle(cell).fontSize)||15;for(const n of names){const size=Math.min(base,Math.max(12,(probe.font='650 '+base+'px system-ui',base*avail/Math.max(1,probe.measureText(n.textContent).width))));n.style.fontSize=Math.max(12,size)+'px';}}
+   mine.onclick=recenter;requestAnimationFrame(()=>{fitNames();requestAnimationFrame(center);});
+   if(window.ResizeObserver){const observer=new ResizeObserver(()=>{if(!list.isConnected){observer.disconnect();return;}names.forEach(n=>n.style.fontSize='');fitNames();});observer.observe(list);}
+ }
+ return {saveAndRead,showAR,reset,layout,isAR,tap,sticks,bindPointer,showHTML,resetHTML};
+})();
+
 const QuizAR=(()=>{
  let T=null,scene=null,renderer=null,anchor=null,uiConfig=null,rayCallback=null,records=new Map(),decorations=[],bolts=[],bursts=[],fades=new Map(),pressStates=new WeakMap(),touchStates=new WeakMap(),lastInputIndex=0,sceneReady=false,available=[],frameCounter=0,controls=[],distanceLevel=2,exitCallback=null;const distances=[.40,.67,1];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -429,7 +594,7 @@ const QuizAR=(()=>{
    fit(hud.score,-.64,.69,-1.64,.66,.28);
    fit(hud.question,0,music?.39:.34,-1.65,1.43,music?.245:.30);
    fit(hud.image,0,.11,-1.62,.37,.26);
-   fit(hud.rank,0,.07,-1.73,1.48,1.03);
+   fit(hud.rank,0,.09,-1.73,1.58,1.04);
    fit(hud.restart,-.48,-.64,-1.64,.43,.20);
    fit(hud.exit,.48,-.64,-1.64,.43,.20);
    if(hud.restart&&!hud.exit)fit(hud.restart,0,-.64,-1.64,.49,.20);
@@ -443,7 +608,7 @@ const QuizAR=(()=>{
    fit(hud.score,0,topY-(rows-1)*stepY-.20,-1.35,.51,.18);
    fit(hud.question,0,music?.54:.38,-1.35,span*.98,.20);
    fit(hud.image,0,.24,-1.34,.27,.25);
-   fit(hud.rank,0,.09,-1.39,span*.98,1.02);
+   fit(hud.rank,0,.09,-1.39,span*.99,1.02);
    fit(hud.restart,-span*.22,-.65,-1.37,span*.43,.14);fit(hud.exit,span*.22,-.65,-1.37,span*.43,.14);
    if(hud.restart&&!hud.exit)fit(hud.restart,0,-.65,-1.37,span*.55,.16);
  }
@@ -548,9 +713,10 @@ const QuizAR=(()=>{
    // Use real reference-space head pose on first immersive frame, never a camera that is
    // still waiting for its first WebXR update.
    const session=renderer.xr.getSession(),ref=session?renderer.xr.getReferenceSpace():null;
-   available=(over?[hud.restart,hud.exit].filter(Boolean):answers).concat(controls.filter(m=>m.visible));
+   if(over&&hud.rank){QuizRank.layout(hud.rank,!QuizUI.isQuest()&&innerHeight>innerWidth);QuizRank.sticks(session?.inputSources,t,hud.rank)}else QuizRank.sticks([],t,null);
+   available=(over?[hud.rank,hud.restart,hud.exit].filter(Boolean):answers).concat(controls.filter(m=>m.visible));
    if(session&&frame&&ref){
-      ensureAnchor(frame,camera,ref);const portrait=!QuizUI.isQuest()&&innerHeight>innerWidth;if(portrait)layoutNativePortrait(camera,answers,hud,text,t);else layoutQuest(camera,answers,hud,text,t);layoutControls(portrait,over,!!hud.image);available=(over?[hud.restart,hud.exit].filter(Boolean):answers).concat(controls.filter(m=>m.visible));updateDecorations(t);scene.updateMatrixWorld(true);
+      ensureAnchor(frame,camera,ref);const portrait=!QuizUI.isQuest()&&innerHeight>innerWidth;if(portrait)layoutNativePortrait(camera,answers,hud,text,t);else layoutQuest(camera,answers,hud,text,t);layoutControls(portrait,over,!!hud.image);available=(over?[hud.rank,hud.restart,hud.exit].filter(Boolean):answers).concat(controls.filter(m=>m.visible));updateDecorations(t);scene.updateMatrixWorld(true);
       const current=new Set(session.inputSources||[]);
       for(const src of current){if(src.targetRayMode==='screen')continue;let rec=records.get(src);if(!rec){rec=makeAim(src);records.set(src,rec)}const ray=getRay(frame,src,ref);updateAim(rec,ray);
         if(src.hand)nearHand(frame,src,ref,t);
@@ -967,6 +1133,7 @@ const QuizAR=(()=>{
   function applyQuizRay(ray,source=null){
     if(!ray||!gameReady)return;
     const hit=QuizAR.nearest(ray);
+    if(QuizRank.tap(hit))return;
     if(source)QuizAR.fire(ray,hit,source);
     if(hit&&QuizAR.control(hit.object))return;
     if(hit&&!hasCollided)chooseARMesh(hit.object);
@@ -989,7 +1156,7 @@ const QuizAR=(()=>{
       }else{
         renderer.xr.enabled=false;
         QuizUI.attachMotion(THREE);
-        renderer.domElement.addEventListener('pointerdown',e=>applyQuizRay(QuizUI.rayFromPointer(THREE,e,renderer,camera)));
+        QuizRank.bindPointer(renderer.domElement,e=>QuizUI.rayFromPointer(THREE,e,renderer,camera),applyQuizRay,QuizAR.nearest);
       }
       createAnswerObjects(selectedNumAnswers,true);
       generateQuestion();
@@ -1133,7 +1300,8 @@ const QuizAR=(()=>{
         }
 
       async function endGame() {
-        gameOver = true;
+        if(gameOver)return;
+          gameOver = true;
         if (questionMesh) scene.remove(questionMesh);
         if (questionImageMesh) scene.remove(questionImageMesh);
         if (countdownMesh) scene.remove(countdownMesh);
@@ -1148,63 +1316,10 @@ const QuizAR=(()=>{
         const rawScore = (correctCount - wrongCount) - avgTime;
         const finalScore = parseFloat(rawScore.toFixed(3));
         const collectionName = `Musicleaderboard_${selectedNumAnswers}`;
-
-        let docsFound = await getDocs(
-          query(
-            collection(db, collectionName),
-            where("name", "==", playerName),
-            limit(1)
-          )
-        );
-        if (!docsFound.empty) {
-          const docToUpdate = docsFound.docs[0];
-          await updateDoc(doc(db, collectionName, docToUpdate.id), {
-            score: finalScore,
-            timestamp: serverTimestamp()
-          });
-        } else {
-          await addDoc(collection(db, collectionName), {
-            name: playerName,
-            score: finalScore,
-            timestamp: serverTimestamp()
-          });
-        }
-
-        let qLeaderboard = query(
-          collection(db, collectionName),
-          orderBy("score", "desc")
-        );
-        let querySnapshot;
-        try {
-          querySnapshot = await getDocs(qLeaderboard);
-        } catch (err) {
-          console.error("Error consultando el leaderboard:", err);
-          return;
-        }
-        leaderboardResults = [];
-        let idx = 0;
-        querySnapshot.forEach((docSnap) => {
-          let data = docSnap.data();
-          leaderboardResults.push({ ...data, _index: idx });
-          idx++;
-        });
-        let playerIndex = leaderboardResults.findIndex(
-          (r) => r.name === playerName && r.score === finalScore
-        );
-        playerPosition = (playerIndex >= 0) ? (playerIndex + 1) : null;
-
-        scoreboardStartIndex = playerIndex - Math.floor(maxResultsToShow / 2);
-        if (scoreboardStartIndex < 0) scoreboardStartIndex = 0;
-        if (scoreboardStartIndex >= leaderboardResults.length) {
-          scoreboardStartIndex = 0;
-        }
-        if (scoreboardStartIndex + maxResultsToShow > leaderboardResults.length) {
-          scoreboardStartIndex = Math.max(0, leaderboardResults.length - maxResultsToShow);
-        }
-        leaderboardResults = leaderboardResults.slice(scoreboardStartIndex, scoreboardStartIndex + maxResultsToShow);
-
-        createLeaderboardMesh();
-        drawLeaderboardSegment();
+          const outcome=await QuizRank.saveAndRead(collectionName,playerName,finalScore);
+          if(!gameReady)return;
+          createLeaderboardMesh();
+          QuizRank.showAR(leaderboardMesh,outcome);
       }
 
       function createButton(text, width=0.3, height=0.15) {
@@ -1264,63 +1379,7 @@ const QuizAR=(()=>{
         scene.add(exitButtonMesh);
       }
 
-      function drawLeaderboardSegment() {
-        if (!leaderboardMesh) return;
-        const { canvas, ctx, texture, planeWidth } = leaderboardMesh.userData;
-        const subset = leaderboardResults;
-        const lineHeight = 40 * resolutionFactor;
-        const extraLines = 4;
-        const canvasWidth = 512 * resolutionFactor;
-        const canvasHeight = lineHeight * (subset.length + extraLines);
-        canvas.width = canvasWidth;
-        canvas.height = canvasHeight;
-        ctx.fillStyle = "rgba(0,0,0,0.7)";
-        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = 'Bold ' + (28 * resolutionFactor) + 'px Arial';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("Tabla de Clasificación", canvasWidth / 2, lineHeight);
-
-        const xPosPos   = 0.10 * canvasWidth;
-        const xPosName  = 0.40 * canvasWidth;
-        const xPosScore = 0.75 * canvasWidth;
-        let startY = lineHeight * 2.5;
-        ctx.font = 'Bold ' + (24 * resolutionFactor) + 'px Arial';
-        ctx.textAlign = "left";
-        ctx.fillText("Pos", xPosPos, startY);
-        ctx.fillText("Nombre", xPosName, startY);
-        ctx.fillText("Puntos", xPosScore, startY);
-
-        let yPos = startY + (1.5 * lineHeight);
-        for (let i = 0; i < subset.length; i++) {
-          const data = subset[i];
-          const realPos = data._index + 1;
-          if (playerPosition !== null && realPos === playerPosition) {
-            ctx.fillStyle = "green";
-            ctx.fillRect(0, yPos - lineHeight * 0.6, canvasWidth, lineHeight);
-            ctx.fillStyle = "#FFFFFF";
-          } else {
-            ctx.fillStyle = "#FFFFFF";
-          }
-          ctx.fillText(String(realPos), xPosPos, yPos);
-          ctx.fillText(data.name, xPosName, yPos);
-          ctx.fillText(String(data.score), xPosScore, yPos);
-          yPos += lineHeight;
-        }
-        if (playerPosition !== null) {
-          ctx.textAlign = "center";
-          ctx.fillText(`Tu posición: ${playerPosition}`, canvasWidth / 2, yPos + lineHeight);
-        }
-        texture.needsUpdate = true;
-        const planeHeightNew = planeWidth * (canvasHeight / canvasWidth);
-        leaderboardMesh.geometry.dispose();
-        leaderboardMesh.geometry = new THREE.PlaneGeometry(planeWidth, planeHeightNew);
-        leaderboardMesh.position.set(0, 0, -1.2);
-        restartButtonMesh.position.set(-0.8, 0, -1.2);
-        if (exitButtonMesh) exitButtonMesh.position.set(0.8, 0, -1.2);
-      }
 
       window.addEventListener('touchstart', function unlockAudio() {
         const successEl = document.getElementById('successSound');
@@ -1334,6 +1393,7 @@ const QuizAR=(()=>{
       }, { once: true });
 
       function restartGame() {
+          QuizRank.reset();
         if (questionMesh) { scene.remove(questionMesh); questionMesh = null; }
         if (questionImageMesh) { scene.remove(questionImageMesh); questionImageMesh = null; }
         if (countdownMesh) { scene.remove(countdownMesh); countdownMesh = null; }
@@ -1418,6 +1478,7 @@ const QuizAR=(()=>{
 
       let htmlCountdownInterval;
       function startHTMLGame() {
+        QuizRank.resetHTML();
         correctCount = 0;
         wrongCount = 0;
         gameOver = false;
@@ -1513,7 +1574,8 @@ const QuizAR=(()=>{
       }
 
       async function endHTMLGame() {
-        gameOver = true;
+        if(gameOver)return;
+          gameOver = true;
         let avgTime = 0;
         if (correctResponseTimes.length > 0) {
           let sum = correctResponseTimes.reduce((a, b) => a + b, 0);
@@ -1522,51 +1584,8 @@ const QuizAR=(()=>{
         const rawScore = (correctCount - wrongCount) - avgTime;
         const finalScore = parseFloat(rawScore.toFixed(3));
         const collectionName = `Musicleaderboard_${selectedNumAnswers}`;
-
-        let docsFound = await getDocs(
-          query(
-            collection(db, collectionName),
-            where("name", "==", playerName),
-            limit(1)
-          )
-        );
-        if (!docsFound.empty) {
-          const docToUpdate = docsFound.docs[0];
-          await updateDoc(doc(db, collectionName, docToUpdate.id), {
-            score: finalScore,
-            timestamp: serverTimestamp()
-          });
-        } else {
-          await addDoc(collection(db, collectionName), {
-            name: playerName,
-            score: finalScore,
-            timestamp: serverTimestamp()
-          });
-        }
-
-        let qLeaderboard = query(
-          collection(db, collectionName),
-          orderBy("score", "desc")
-        );
-        let querySnapshot;
-        try {
-          querySnapshot = await getDocs(qLeaderboard);
-        } catch(err) {
-          console.error("Error consultando el leaderboard:", err);
-          return;
-        }
-        const leaderboardResultsHTML = [];
-        let idx = 0;
-        querySnapshot.forEach(docSnap=>{
-          let data = docSnap.data();
-          leaderboardResultsHTML.push({ ...data, _index: idx });
-          idx++;
-        });
-
-        let playerIndex = leaderboardResultsHTML.findIndex(r=> r.name===playerName && r.score===finalScore);
-        let playerPosition = (playerIndex>=0)? (playerIndex+1) : null;
-
-        displayHTMLLeaderboard(leaderboardResultsHTML, playerPosition, finalScore);
+        const outcome=await QuizRank.saveAndRead(collectionName,playerName,finalScore);
+        QuizRank.showHTML(outcome);
 
         const gameContainer = document.getElementById('gameContainer');
         const restartBtn = document.createElement('button');
@@ -1583,56 +1602,7 @@ const QuizAR=(()=>{
         gameContainer.appendChild(restartBtn);
       }
 
-      function displayHTMLLeaderboard(leaderboardResults, playerPosition, finalScore) {
-        const leaderboardDiv = document.getElementById('leaderboard');
-        leaderboardDiv.innerHTML = '';
-        const table = document.createElement('table');
-        table.style.width = '100%';
-        table.style.borderCollapse = 'collapse';
-        table.style.margin = '0 auto';
 
-        const headerRow = document.createElement('tr');
-        ['Pos', 'Nombre', 'Puntos'].forEach(headerText=>{
-          const th = document.createElement('th');
-          th.innerText = headerText;
-          th.style.border = '1px solid #666';
-          th.style.padding = '4px';
-          th.style.textAlign = 'center';
-          headerRow.appendChild(th);
-        });
-        table.appendChild(headerRow);
-
-        leaderboardResults.forEach((data,index)=>{
-          const row = document.createElement('tr');
-          if (playerPosition !== null && (index+1)===playerPosition) {
-            row.style.backgroundColor = 'green';
-            row.style.color = '#fff';
-          }
-          const posCell = document.createElement('td');
-          posCell.innerText = index+1;
-          posCell.style.border = '1px solid #666';
-          posCell.style.padding = '4px';
-          posCell.style.textAlign = 'center';
-          row.appendChild(posCell);
-
-          const nameCell = document.createElement('td');
-          nameCell.innerText = data.name;
-          nameCell.style.border = '1px solid #666';
-          nameCell.style.padding = '4px';
-          nameCell.style.textAlign = 'center';
-          row.appendChild(nameCell);
-
-          const scoreCell = document.createElement('td');
-          scoreCell.innerText = data.score;
-          scoreCell.style.border = '1px solid #666';
-          scoreCell.style.padding = '4px';
-          scoreCell.style.textAlign = 'center';
-          row.appendChild(scoreCell);
-
-          table.appendChild(row);
-        });
-        leaderboardDiv.appendChild(table);
-      }
 
       /***** 4) INICIALIZACIÓN: detectar AR y elegir modo *****/
       function mountQuiz(){ QuizUI.mount({"slug": "music", "title": "AR Música", "kicker": "Música · Lectura de notas", "description": "Lee las notas del pentagrama, reconoce su nombre y convierte el espacio que te rodea en un aula musical.", "accent": "#e5b0ff", "accent2": "#a78bfa", "panel1": "#543d85", "panel2": "#242046", "cover": "https://rafgim2.github.io/ARSchoolQuiz/art/music.webp"},{preview:updateLeaderboardPreview, normal:settings=>{selectedNumAnswers=settings.selected;playerName=settings.alias;initHTML()}, spatial:(settings,xrSession)=>{selectedNumAnswers=settings.selected;playerName=settings.alias;return init(xrSession)}}).catch(console.error); }
