@@ -117,26 +117,26 @@ body.quiz-camera{background:#000}
 #gameContainer.quiz-results{height:100dvh!important;min-height:0!important;overflow:hidden!important;justify-content:flex-start!important;gap:8px!important;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
 #gameContainer.quiz-results .quiz-game-top{position:static;width:min(100%,760px);flex:none;min-height:32px}
 #gameContainer.quiz-results #question,#gameContainer.quiz-results #questionImage,#gameContainer.quiz-results #answers,#gameContainer.quiz-results #countdown,#gameContainer.quiz-results #score{display:none!important}
-#gameContainer.quiz-results #leaderboard{display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none!important;height:auto!important;width:min(100%,760px)!important;overflow:hidden!important;gap:6px;padding:clamp(8px,2vw,16px)!important;text-align:left;background:#102b20!important;border:1px solid #78dba65c!important;margin:0!important}
+#gameContainer.quiz-results #leaderboard{display:flex;flex-direction:column;flex:1 1 0;min-height:0;max-height:none!important;height:auto!important;width:min(100%,760px)!important;overflow:hidden!important;gap:6px;padding:clamp(8px,2vw,16px)!important;text-align:left;background:linear-gradient(145deg,rgba(30,41,46,.86),rgba(12,21,26,.84))!important;border:1px solid #c5d6d96b!important;box-shadow:0 12px 30px #04080a2e!important;margin:0!important}
 #gameContainer.quiz-results>button{flex:none;min-height:38px!important;padding:8px 26px!important;border-radius:12px!important;font-size:clamp(14px,2vw,17px)!important}
 .qr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none}
 .qr-copy{min-width:0}.qr-copy h2{color:#f2fff8;font-size:clamp(17px,4vw,27px);line-height:1.04;margin:0 0 5px}
 .qr-position{font-size:clamp(11px,2.4vw,15px);color:#abf9c4;margin:0;line-height:1.2;font-weight:800}
-.qr-points{background:#1d603e;color:#eefff0;border:1px solid #86e8a9;border-radius:10px;font-size:clamp(14px,3vw,23px);font-weight:850;font-variant-numeric:tabular-nums;padding:7px 10px;white-space:nowrap;flex:none}
-.qr-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#bcd8ca;font-size:12px;flex:none}
-.qr-mine{background:#224e38;color:#e5fff0;font:750 13px/1.1 system-ui;border:1px solid #91dfaf80;border-radius:9px;padding:6px 11px;cursor:pointer;min-height:32px}
+.qr-points{background:#29483b;color:#eefff0;border:1px solid #86e8a9;border-radius:10px;font-size:clamp(14px,3vw,23px);font-weight:850;font-variant-numeric:tabular-nums;padding:7px 10px;white-space:nowrap;flex:none}
+.qr-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#d2dde0;font-size:12px;flex:none}
+.qr-mine{background:#34464a;color:#e5fff0;font:750 13px/1.1 system-ui;border:1px solid #c1d9d480;border-radius:9px;padding:6px 11px;cursor:pointer;min-height:32px}
 .qr-mine:disabled{opacity:.45;cursor:default}
-.qr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:8px;scrollbar-color:#75c99a #122c21;scrollbar-width:thin}
+.qr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:8px;scrollbar-color:#83caa0 #222c33;scrollbar-width:thin}
 #gameContainer .qr-scroll table{table-layout:fixed;width:100%!important;border-collapse:separate!important;border-spacing:0;font-variant-numeric:tabular-nums}
 #gameContainer .qr-scroll col.qr-pos{width:17%}#gameContainer .qr-scroll col.qr-score{width:25%}
-#gameContainer .qr-scroll th{position:sticky;top:0;z-index:2;background:#214d38!important;color:#d4ede0!important;font-size:clamp(10px,2.2vw,13px)!important;letter-spacing:0;text-transform:none;white-space:nowrap}
+#gameContainer .qr-scroll th{position:sticky;top:0;z-index:2;background:#35464e!important;color:#e3edf0!important;font-size:clamp(10px,2.2vw,13px)!important;letter-spacing:0;text-transform:none;white-space:nowrap}
 #gameContainer .qr-scroll th,#gameContainer .qr-scroll td{padding:9px 8px!important;border:0!important;border-bottom:1px solid #ffffff14!important;line-height:1.2;text-align:left!important}
 #gameContainer .qr-scroll td{font-size:clamp(13px,3vw,18px);color:#f1fff6;font-weight:650}
-#gameContainer .qr-scroll td:first-child{color:#bedccd;white-space:nowrap}
+#gameContainer .qr-scroll td:first-child{color:#d3dfe4;white-space:nowrap}
 #gameContainer .qr-scroll td:last-child,#gameContainer .qr-scroll th:last-child{text-align:right!important;color:#f4fff7!important;white-space:nowrap;font-weight:800}
 #gameContainer .qr-scroll td.qr-player{overflow-wrap:anywhere;word-break:normal;white-space:normal}
 #gameContainer .qr-scroll tr:nth-child(even):not(.qr-own){background:#ffffff07}
-#gameContainer .qr-scroll tr.qr-own td{background:#206f44!important;color:#effff4!important;font-weight:850;border-top:1px solid #9cffa9!important;border-bottom:1px solid #9cffa9!important}
+#gameContainer .qr-scroll tr.qr-own td{background:#246e4a!important;color:#effff4!important;font-weight:850;border-top:1px solid #9cffa9!important;border-bottom:1px solid #9cffa9!important}
 #gameContainer .qr-scroll tr.qr-own td:first-child{border-left:4px solid #9cffa9!important}
 #gameContainer .qr-scroll tr.qr-own td:last-child{border-right:1px solid #9cffa9!important}
 @media(max-height:400px) and (orientation:landscape){#gameContainer.quiz-results{gap:4px!important;padding:3px 8px!important}#gameContainer.quiz-results .quiz-game-top{min-height:26px}.quiz-results .quiz-exit{padding:5px 10px!important}.quiz-results .qr-copy h2{font-size:17px;margin-bottom:2px}.quiz-results .qr-position{font-size:11px}.quiz-results .qr-points{font-size:15px;padding:4px 8px}.quiz-results .qr-tools{font-size:10px}.quiz-results .qr-mine{min-height:24px;padding:3px 8px;font-size:11px}#gameContainer.quiz-results #leaderboard{padding:6px 10px!important;gap:4px}#gameContainer.quiz-results>button{min-height:30px!important;padding:4px 24px!important;font-size:13px!important}#gameContainer .qr-scroll th,#gameContainer .qr-scroll td{padding:5px 8px!important;font-size:13px}}
@@ -458,42 +458,41 @@ const QuizRank=(()=>{
    ctx.font=weight+' '+font+'px Arial,sans-serif';
    while(font>min&&ctx.measureText(val).width>width){font-=1;ctx.font=weight+' '+font+'px Arial,sans-serif';}
    if(ctx.measureText(val).width>width){const chars=Array.from(val);while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();val=chars.join('')+'…';}
-   ctx.fillText(val,x,y);
+   ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.fillText(val,x,y);ctx.restore();
  }
  function draw(s){
    const {canvas,ctx,texture}=s.mesh.userData,W=canvas.width,H=canvas.height;
    const p=s.portrait,pad=Math.round(W*.043),R=W-pad,headY=p?48:46,summaryY=p?117:115;
    const tableTop=p?220:207,footer=H-(p?170:150),rowH=(footer-tableTop)/s.count;
    const xRank=pad+20,xName=Math.round(W*.205),xScore=Math.round(W*.91),nameW=xScore-xName-Math.round(W*.23),scoreW=Math.round(W*.23)-12;
-   ctx.clearRect(0,0,W,H);const background=ctx.createLinearGradient(0,0,W,H);background.addColorStop(0,'#1b4834');background.addColorStop(1,'#0b2118');ctx.fillStyle=background;ctx.fillRect(0,0,W,H);
-   ctx.strokeStyle='#7edcb0';ctx.lineWidth=5;ctx.strokeRect(4,4,W-8,H-8);
+   ctx.clearRect(0,0,W,H);const background=ctx.createLinearGradient(0,0,W,H);background.addColorStop(0,'rgba(28,38,44,0.77)');background.addColorStop(1,'rgba(11,17,23,0.73)');ctx.fillStyle=background;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(4,4,W-8,H-8,28);else ctx.rect(4,4,W-8,H-8);ctx.fill();ctx.strokeStyle='rgba(220,237,236,0.67)';ctx.lineWidth=4;ctx.stroke();
    ctx.fillStyle='#f0fff7';textFit(ctx,title,W/2,headY,W-pad*2,p?58:62,'800','center');
-   ctx.fillStyle='#102e23';ctx.fillRect(pad,summaryY-33,W-2*pad,66);
+   ctx.fillStyle='rgba(4,12,17,0.38)';ctx.fillRect(pad,summaryY-33,W-2*pad,66);
    ctx.fillStyle=s.own>=0&&s.saved?'#a1ffd0':'#e6f4eb';
    textFit(ctx,message(s),W*.36,summaryY,W*.57,p?43:48,'800','center');
    ctx.fillStyle='#a1ffd0';textFit(ctx,scoreText(s.score)+' pts',R-14,summaryY,W*.26,p?41:46,'800','right');
-   ctx.fillStyle='#bad6c7';const headerY=tableTop-31;
+   ctx.fillStyle='#d2dce0';const headerY=tableTop-31;
    textFit(ctx,'PUESTO',xRank,headerY,xName-xRank-18,p?28:31,'700');
    textFit(ctx,'JUGADOR',xName,headerY,nameW,p?32:34,'700');
    textFit(ctx,'PUNTOS',xScore,headerY,scoreW,p?32:34,'700','right');
-   ctx.strokeStyle='#77b79770';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,tableTop-4);ctx.lineTo(R,tableTop-4);ctx.stroke();
+   ctx.strokeStyle='#e2eef05c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,tableTop-4);ctx.lineTo(R,tableTop-4);ctx.stroke();
    for(let i=0;i<s.count;i++){
      const idx=s.start+i,row=s.rows[idx],top=tableTop+i*rowH,y=top+rowH/2;
      if(!row)continue;
      const own=idx===s.own;
-     if(own){ctx.fillStyle='#206d45';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);ctx.strokeStyle='#8effb8';ctx.lineWidth=3;ctx.strokeRect(pad+1.5,top+4.5,W-pad*2-18,rowH-9);ctx.fillStyle='#9bffc2';ctx.fillRect(pad+3,top+5,7,rowH-10);}
-     else if(i%2===0){ctx.fillStyle='#ffffff09';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);}
-     ctx.fillStyle=own?'#ecfff0':'#c3d9cd';textFit(ctx,'#'+(idx+1),xRank,y,xName-xRank-14,p?40:43,'750');
+     if(own){ctx.fillStyle='rgba(30,119,70,0.78)';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);ctx.strokeStyle='#8effb8';ctx.lineWidth=3;ctx.strokeRect(pad+1.5,top+4.5,W-pad*2-18,rowH-9);ctx.fillStyle='#9bffc2';ctx.fillRect(pad+3,top+5,7,rowH-10);}
+     else if(i%2===0){ctx.fillStyle='#ffffff0b';ctx.fillRect(pad,top+3,W-pad*2-15,rowH-6);}
+     ctx.fillStyle=own?'#ecfff0':'#e0e8ec';textFit(ctx,'#'+(idx+1),xRank,y,xName-xRank-14,p?40:43,'750');
      ctx.fillStyle='#f4fff8';textFit(ctx,row.name,xName,y,nameW,p?45:50,own?'800':'650','left',p?26:27);
      ctx.fillStyle=own?'#c3ffcf':'#f1fff7';textFit(ctx,scoreText(row.score),xScore,y,scoreW,p?43:46,'800','right');
    }
    if(!s.rows.length){ctx.fillStyle='#e7f2eb';textFit(ctx,s.readError?'No se pudo cargar la lista.':'Todavía no hay puntuaciones.',W/2,(tableTop+footer)/2,W-pad*2,42,'650','center');}
-   const max=Math.max(0,s.rows.length-s.count),trackX=W-pad-10,trackH=footer-tableTop,thumbH=Math.max(24,trackH*Math.min(1,s.count/Math.max(1,s.rows.length)));ctx.fillStyle='#abcdb82b';ctx.fillRect(trackX,tableTop,8,trackH);ctx.fillStyle='#8ceda7';ctx.fillRect(trackX,tableTop+(max?s.start/max*(trackH-thumbH):0),8,thumbH);
+   const max=Math.max(0,s.rows.length-s.count),trackX=W-pad-10,trackH=footer-tableTop,thumbH=Math.max(24,trackH*Math.min(1,s.count/Math.max(1,s.rows.length)));ctx.fillStyle='#e1eced35';ctx.fillRect(trackX,tableTop,8,trackH);ctx.fillStyle='#8ceda7';ctx.fillRect(trackX,tableTop+(max?s.start/max*(trackH-thumbH):0),8,thumbH);
    const btnY=footer+15,btnH=p?70:61,gap=Math.round(W*.012),usable=W-pad*2,btnW=(usable-gap*2)/3;
    const labels=['▲ Anterior','◎ Mi puesto','▼ Siguiente'];
    const disabled=[s.start<=0,s.own<0,s.start>=max];
-   s.buttons=labels.map((label,i)=>{const x=pad+i*(btnW+gap);ctx.fillStyle=disabled[i]?'#213f32':i===1?'#236f48':'#1a5038';ctx.fillRect(x,btnY,btnW,btnH);ctx.strokeStyle=disabled[i]?'#718a7b':'#9fe4b5';ctx.lineWidth=2;ctx.strokeRect(x+1,btnY+1,btnW-2,btnH-2);ctx.fillStyle=disabled[i]?'#a8b7ae':'#f9fff9';textFit(ctx,label,x+btnW/2,btnY+btnH/2,btnW-17,p?32:35,'800','center');return{x,y:btnY,w:btnW,h:btnH,disabled:disabled[i]};});
-   ctx.fillStyle='#bad6c7';const range=s.rows.length?(s.start+1)+'–'+Math.min(s.start+s.count,s.rows.length)+' / '+s.rows.length:'0 jugadores';
+   s.buttons=labels.map((label,i)=>{const x=pad+i*(btnW+gap);ctx.fillStyle=disabled[i]?'rgba(75,84,89,0.60)':i===1?'rgba(28,105,66,0.83)':'rgba(40,54,61,0.80)';ctx.fillRect(x,btnY,btnW,btnH);ctx.strokeStyle=disabled[i]?'#7b888f':i===1?'#9fe4b5':'#b8cbd3';ctx.lineWidth=2;ctx.strokeRect(x+1,btnY+1,btnW-2,btnH-2);ctx.fillStyle=disabled[i]?'#b9c3c6':'#f9fff9';textFit(ctx,label,x+btnW/2,btnY+btnH/2,btnW-17,p?32:35,'800','center');return{x,y:btnY,w:btnW,h:btnH,disabled:disabled[i]};});
+   ctx.fillStyle='#d2dce0';const range=s.rows.length?(s.start+1)+'–'+Math.min(s.start+s.count,s.rows.length)+' / '+s.rows.length:'0 jugadores';
    textFit(ctx,range+' · '+(QuizUI.isQuest()?'Stick ↑ ↓ para desplazar':'Desliza o usa las flechas'),W/2,H-(p?34:27),W-pad*2,p?32:31,'600','center');
    texture.needsUpdate=true;
  }
